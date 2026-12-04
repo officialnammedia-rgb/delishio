@@ -233,26 +233,26 @@ export const TrustHandshakeAnimation: React.FC<TrustHandshakeAnimationProps> = (
           className="relative z-10 w-[74px] h-[74px] rounded-[20px] bg-[#230C33] border-[2px] border-delishio-lime/80 shadow-[0_14px_30px_rgba(35,12,51,0.34),0_0_24px_rgba(185,245,39,0.3)] flex items-center justify-center overflow-hidden"
         >
           <svg viewBox="0 0 64 64" className="w-[62px] h-[62px]" fill="none">
-            {/* Animated Electric Lime "d" — Tall crisp ascender so it reads cleanly as "d" */}
+            {/* Animated Electric Coral "d" — Matched to brand squircle icon */}
             <motion.path
               fillRule="evenodd"
               clipRule="evenodd"
-              d="M30.5 14.5H35.2Q36.2 19.5 38.5 20.8V50H31.2V46.8C29.1 49.4 26.2 50.8 22.8 50.8C16.3 50.8 11.8 45.7 11.8 38.5C11.8 31.3 16.3 26.2 22.8 26.2C26.2 26.2 29.1 27.6 30.5 30.2V14.5ZM24.1 32.6C20.5 32.6 18.1 35.1 18.1 38.5C18.1 41.9 20.5 44.4 24.1 44.4C27.8 44.4 30.5 41.9 30.5 38.5C30.5 35.1 27.8 32.6 24.1 32.6Z"
-              fill="#B9F527"
+              d="M32.5 16.5H34.8C35.8 19.8 37.4 21.9 39.8 23V49H32.8V45.4C30.7 48.2 27.6 49.6 24.1 49.6C17.4 49.6 13.2 44.3 13.2 37.5C13.2 30.7 17.4 25.4 24.1 25.4C27.6 25.4 30.6 26.8 32.5 29.4V16.5ZM26.4 31.4C22.6 31.4 20.1 34 20.1 37.5C20.1 41 22.6 43.6 26.4 43.6C30.2 43.6 32.7 41 32.7 37.5C32.7 34 30.2 31.4 26.4 31.4Z"
+              fill="#FF4D3D"
               initial={{ y: 14, scale: 0.72, opacity: 0 }}
               animate={{ y: 0, scale: 1, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.28 }}
-              style={{ transformOrigin: '26px 36px' }}
+              style={{ transformOrigin: '27px 36px' }}
             />
 
-            {/* Animated Electric Coral Sparkle Star Popping Into Position */}
+            {/* Animated Electric Lime Sparkle Star Popping Cleanly in Pocket */}
             <motion.path
-              d="M44 6.5C44.9 13.2 46.1 14.4 52.8 15.3C46.1 16.2 44.9 17.4 44 24.1C43.1 17.4 41.9 16.2 35.2 15.3C41.9 14.4 43.1 13.2 44 6.5Z"
-              fill="#FF4D3D"
+              d="M42.5 7C43.4 13.8 44.6 15 51.2 15.8C44.6 16.6 43.4 17.8 42.5 24.6C41.6 17.8 40.4 16.6 33.8 15.8C40.4 15 41.6 13.8 42.5 7Z"
+              fill="#B9F527"
               initial={{ scale: 0, rotate: -55, opacity: 0 }}
               animate={{ scale: [0, 1.32, 1], rotate: [-55, 10, 0], opacity: 1 }}
               transition={{ duration: 0.5, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              style={{ transformOrigin: '44px 15.3px' }}
+              style={{ transformOrigin: '42.5px 15.8px' }}
             />
           </svg>
         </motion.div>
