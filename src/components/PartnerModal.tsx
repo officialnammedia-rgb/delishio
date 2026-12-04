@@ -11,9 +11,7 @@ import {
   Store,
   MapPin,
   Check,
-  Copy,
   ShieldCheck,
-  Mail,
   Loader2,
 } from 'lucide-react';
 import { playTactileClick } from '../utils/sound';
@@ -63,9 +61,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [deliveredToBackend, setDeliveredToBackend] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const [passCode] = useState(() => `DEL-${Math.floor(100 + Math.random() * 899)}`);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
@@ -148,7 +144,6 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
     }
 
     playTactileClick('success');
-    setDeliveredToBackend(result.deliveredToBackend);
     setSubmitted(true);
     trackEvent('pre_register_kitchen', {
       region: formData.region,
@@ -160,16 +155,8 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
     playTactileClick('tab');
     setSubmitted(false);
     setStep(1);
-    setCopied(false);
     setErrorMsg(null);
     onClose();
-  };
-
-  const handleCopyCode = () => {
-    playTactileClick('pop');
-    navigator.clipboard?.writeText(passCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
   };
 
   const handleCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -178,12 +165,6 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
     const py = (e.clientY - rect.top) / rect.height - 0.5;
     setTilt({ rx: -py * 10, ry: px * 12 });
   };
-
-  const mailtoFallbackHref = `mailto:partnerships@delishio.com?subject=${encodeURIComponent(
-    `Founding Partner Pre-Registration — ${formData.businessName} (${passCode})`
-  )}&body=${encodeURIComponent(
-    `Kitchen/Cafe: ${formData.businessName}\nOwner: ${formData.ownerName}\nFormat: ${formData.outletType}\nZone: ${formData.region}\nPhone: ${formData.phone}\nEmail: ${formData.email}\nPass ID: ${passCode}`
-  )}`;
 
   return (
     <div
@@ -290,14 +271,10 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
                       <div className="text-[9px] font-mono uppercase text-white/50">COHORT ID</div>
                       <div className="font-mono text-sm font-bold text-delishio-ember">{passCode}</div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={handleCopyCode}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-mono text-white transition-colors"
-                    >
-                      {copied ? <Check size={12} className="text-delishio-lime" /> : <Copy size={12} />}
-                      <span>{copied ? 'Copied' : 'Copy ID'}</span>
-                    </button>
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[10px] font-mono uppercase text-delishio-lime font-bold">
+                      <Check size={12} />
+                      <span>Details Received</span>
+                    </span>
                   </div>
                 </div>
               </motion.div>
@@ -319,16 +296,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
             </div>
 
             {/* Pinned Confirmation Footer */}
-            <div className="flex-shrink-0 px-4 sm:px-7 py-3.5 sm:py-4 border-t border-black/[0.06] bg-[#FAF7F2] flex flex-wrap items-center justify-center gap-2.5">
-              {!deliveredToBackend && (
-                <a
-                  href={mailtoFallbackHref}
-                  className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-delishio-ember hover:bg-delishio-emberDark text-white font-bold text-xs uppercase tracking-wider transition-all active:scale-95"
-                >
-                  <Mail size={14} />
-                  <span>Send via Email</span>
-                </a>
-              )}
+            <div className="flex-shrink-0 px-4 sm:px-7 py-3.5 sm:py-4 border-t border-black/[0.06] bg-[#FAF7F2] flex items-center justify-center">
               <button
                 onClick={handleClose}
                 className="w-full sm:w-auto px-8 py-3 rounded-full bg-delishio-ink hover:bg-delishio-ember text-white font-bold text-xs uppercase tracking-wider transition-all active:scale-95"

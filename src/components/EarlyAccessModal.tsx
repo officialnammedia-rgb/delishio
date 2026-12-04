@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { X, ArrowUpRight, ShieldCheck, MapPin, Check, Copy, Mail, Loader2 } from 'lucide-react';
+import { X, ArrowUpRight, ShieldCheck, MapPin, Check, Loader2 } from 'lucide-react';
 import { playTactileClick } from '../utils/sound';
 import { DelishioMark } from './DelishioLogo';
 import { TrustHandshakeAnimation } from './DelishioCreatives';
@@ -29,11 +29,9 @@ const SPARKS = [
 export const EarlyAccessModal: React.FC<EarlyAccessModalProps> = ({ isOpen, onClose }) => {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [deliveredToBackend, setDeliveredToBackend] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [phoneOrEmail, setPhoneOrEmail] = useState('');
   const [area, setArea] = useState('West Delhi');
-  const [copied, setCopied] = useState(false);
   const [passCode] = useState(() => `ZERO-${Math.floor(1000 + Math.random() * 8999)}`);
 
   useEffect(() => {
@@ -70,7 +68,6 @@ export const EarlyAccessModal: React.FC<EarlyAccessModalProps> = ({ isOpen, onCl
     }
 
     playTactileClick('success');
-    setDeliveredToBackend(result.deliveredToBackend);
     setSubmitted(true);
     trackEvent('join_diner_waitlist', { area });
   };
@@ -78,21 +75,9 @@ export const EarlyAccessModal: React.FC<EarlyAccessModalProps> = ({ isOpen, onCl
   const handleClose = () => {
     playTactileClick('tab');
     setSubmitted(false);
-    setCopied(false);
     setErrorMsg(null);
     onClose();
   };
-
-  const handleCopy = () => {
-    playTactileClick('pop');
-    navigator.clipboard?.writeText(passCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const mailtoHref = `mailto:partnerships@delishio.com?subject=${encodeURIComponent(
-    `Diner Waitlist Pass — ${area} (${passCode})`
-  )}&body=${encodeURIComponent(`Area: ${area}\nContact: ${phoneOrEmail}\nPass Code: ${passCode}`)}`;
 
   return (
     <div
@@ -164,28 +149,15 @@ export const EarlyAccessModal: React.FC<EarlyAccessModalProps> = ({ isOpen, onCl
                     <div className="text-[10px] font-mono text-white/50">PASS CODE</div>
                     <div className="font-mono text-lg font-black text-delishio-ember">{passCode}</div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-mono text-white transition-colors"
-                  >
-                    {copied ? <Check size={12} className="text-delishio-lime" /> : <Copy size={12} />}
-                    <span>{copied ? 'Copied' : 'Copy'}</span>
-                  </button>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[10px] font-mono uppercase text-delishio-lime font-bold">
+                    <Check size={12} />
+                    <span>Waitlist Confirmed</span>
+                  </span>
                 </div>
               </motion.div>
             </div>
 
-            <div className="flex-shrink-0 px-4 sm:px-7 py-3.5 sm:py-4 border-t border-black/[0.06] bg-[#FAF7F2] flex flex-wrap items-center justify-center gap-2.5">
-              {!deliveredToBackend && (
-                <a
-                  href={mailtoHref}
-                  className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-delishio-ember hover:bg-delishio-emberDark text-white font-bold text-xs uppercase tracking-wider transition-colors"
-                >
-                  <Mail size={14} />
-                  <span>Send via Email</span>
-                </a>
-              )}
+            <div className="flex-shrink-0 px-4 sm:px-7 py-3.5 sm:py-4 border-t border-black/[0.06] bg-[#FAF7F2] flex items-center justify-center">
               <button
                 onClick={handleClose}
                 className="w-full sm:w-auto px-8 py-3 rounded-full bg-delishio-ink hover:bg-delishio-ember text-white font-bold text-xs uppercase tracking-wider transition-colors"

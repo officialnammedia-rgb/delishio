@@ -19,7 +19,6 @@ export interface WaitlistLeadPayload {
 
 export interface SubmitResult {
   ok: boolean;
-  deliveredToBackend: boolean;
   error?: string;
 }
 
@@ -40,8 +39,48 @@ export function validatePhoneOrEmail(value: string): boolean {
   return validateEmail(v) || validateIndianPhone(v);
 }
 
+async function deliverSubmission(
+  web3Key: string | undefined,
+  formspreeUrl: string | undefined,
+  web3Payload: Record<string, string>,
+  formspreePayload: Record<string, string>,
+  fallbackError: string
+): Promise<SubmitResult> {
+  if (web3Key) {
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ access_key: web3Key, ...web3Payload }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.success === false) {
+        throw new Error(data?.message || 'Submission failed');
+      }
+      return { ok: true };
+    } catch {
+      return { ok: false, error: fallbackError };
+    }
+  }
+
+  if (formspreeUrl) {
+    try {
+      const res = await fetch(formspreeUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(formspreePayload),
+      });
+      if (!res.ok) throw new Error('Submission failed');
+      return { ok: true };
+    } catch {
+      return { ok: false, error: fallbackError };
+    }
+  }
+
+  return { ok: false, error: fallbackError };
+}
+
 export async function submitPartnerLead(payload: PartnerLeadPayload): Promise<SubmitResult> {
-  // Always persist a local backup so UI state is recoverable
   try {
     const existing = JSON.parse(localStorage.getItem('delishio_partner_leads') || '[]');
     existing.push({ ...payload, submittedAt: new Date().toISOString() });
@@ -56,63 +95,34 @@ export async function submitPartnerLead(payload: PartnerLeadPayload): Promise<Su
   )?.trim();
   const formspreeUrl = (import.meta.env.VITE_FORMSPREE_PARTNER_URL as string | undefined)?.trim();
 
-  if (web3Key) {
-    try {
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: web3Key,
-          subject: `[Delishio Partner] ${payload.businessName} (${payload.region}) — ${payload.passCode}`,
-          from_name: 'Delishio Partner Pre-Registration',
-          name: payload.ownerName,
-          email: payload.email,
-          replyto: payload.email,
-          phone: payload.phone,
-          restaurant_name: payload.businessName,
-          outlet_type: payload.outletType,
-          zone: payload.region,
-          goals: payload.goals.join(', '),
-          pass_code: payload.passCode,
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || data?.success === false) {
-        throw new Error(data?.message || 'Submission failed');
-      }
-      return { ok: true, deliveredToBackend: true };
-    } catch {
-      return {
-        ok: false,
-        deliveredToBackend: false,
-        error: 'Network issue sending form. Please retry or email partnerships@delishio.com.',
-      };
-    }
-  }
-
-  if (formspreeUrl) {
-    try {
-      const res = await fetch(formspreeUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          ...payload,
-          goals: payload.goals.join(', '),
-        }),
-      });
-      if (!res.ok) throw new Error('Submission failed');
-      return { ok: true, deliveredToBackend: true };
-    } catch {
-      return {
-        ok: false,
-        deliveredToBackend: false,
-        error: 'Network issue sending form. Please retry or email partnerships@delishio.com.',
-      };
-    }
-  }
-
-  // No remote endpoint configured yet — succeeds locally with email fallback option
-  return { ok: true, deliveredToBackend: false };
+  return deliverSubmission(
+    web3Key,
+    formspreeUrl,
+    {
+      subject: `[Delishio Partner] ${payload.businessName} (${payload.region}) — ${payload.passCode}`,
+      from_name: 'Delishio Partner Pre-Registration',
+      name: payload.ownerName,
+      email: payload.email,
+      replyto: payload.email,
+      phone: payload.phone,
+      restaurant_name: payload.businessName,
+      outlet_type: payload.outletType,
+      zone: payload.region,
+      goals: payload.goals.join(', '),
+      pass_code: payload.passCode,
+    },
+    {
+      businessName: payload.businessName,
+      ownerName: payload.ownerName,
+      outletType: payload.outletType,
+      region: payload.region,
+      phone: payload.phone,
+      email: payload.email,
+      goals: payload.goals.join(', '),
+      passCode: payload.passCode,
+    },
+    'Could not send right now. Please check your connection and try again.'
+  );
 }
 
 export async function submitWaitlistLead(payload: WaitlistLeadPayload): Promise<SubmitResult> {
@@ -129,55 +139,25 @@ export async function submitWaitlistLead(payload: WaitlistLeadPayload): Promise<
     (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined)
   )?.trim();
   const formspreeUrl = (import.meta.env.VITE_FORMSPREE_WAITLIST_URL as string | undefined)?.trim();
+  const contact = payload.phoneOrEmail.trim();
+  const isEmail = validateEmail(contact);
 
-  if (web3Key) {
-    try {
-      const contact = payload.phoneOrEmail.trim();
-      const isEmail = validateEmail(contact);
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: web3Key,
-          subject: `[Delishio Diner Waitlist] ${payload.area} — ${payload.passCode}`,
-          from_name: 'Delishio Diner Waitlist',
-          area: payload.area,
-          contact,
-          ...(isEmail ? { email: contact, replyto: contact } : { phone: contact }),
-          pass_code: payload.passCode,
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || data?.success === false) {
-        throw new Error(data?.message || 'Submission failed');
-      }
-      return { ok: true, deliveredToBackend: true };
-    } catch {
-      return {
-        ok: false,
-        deliveredToBackend: false,
-        error: 'Network issue joining waitlist. Please try again.',
-      };
-    }
-  }
-
-  if (formspreeUrl) {
-    try {
-      const res = await fetch(formspreeUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error('Submission failed');
-      return { ok: true, deliveredToBackend: true };
-    } catch {
-      return {
-        ok: false,
-        deliveredToBackend: false,
-        error: 'Network issue joining waitlist. Please try again.',
-      };
-    }
-  }
-
-  return { ok: true, deliveredToBackend: false };
+  return deliverSubmission(
+    web3Key,
+    formspreeUrl,
+    {
+      subject: `[Delishio Diner Waitlist] ${payload.area} — ${payload.passCode}`,
+      from_name: 'Delishio Diner Waitlist',
+      area: payload.area,
+      contact,
+      ...(isEmail ? { email: contact, replyto: contact } : { phone: contact }),
+      pass_code: payload.passCode,
+    },
+    {
+      area: payload.area,
+      phoneOrEmail: contact,
+      passCode: payload.passCode,
+    },
+    'Could not join waitlist right now. Please check your connection and try again.'
+  );
 }

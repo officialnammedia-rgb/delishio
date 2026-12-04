@@ -195,73 +195,64 @@ export const TrustHandshakeAnimation: React.FC<TrustHandshakeAnimationProps> = (
   return (
     <div className="flex flex-col items-center justify-center mb-3">
       <div className="relative flex items-center justify-center w-24 h-24">
-        {/* Expanding Mint/Lime Ripple Rings */}
+        {/* Expanding Mint / Electric Lime Halo Ripple */}
         <motion.span
-          initial={{ scale: 0.6, opacity: 0.8 }}
-          animate={{ scale: 1.45, opacity: 0 }}
-          transition={{ duration: 1.25, ease: 'easeOut', repeat: 1 }}
-          className="absolute inset-1 rounded-full border-2 border-[#34D399]"
+          initial={{ scale: 0.55, opacity: 0.85 }}
+          animate={{ scale: 1.5, opacity: 0 }}
+          transition={{ duration: 1.15, delay: 0.25, ease: 'easeOut' }}
+          className="absolute inset-2 rounded-[26px] border-2 border-[#34D399]"
         />
         <motion.span
-          initial={{ scale: 0.7, opacity: 0.7 }}
-          animate={{ scale: 1.25, opacity: 0 }}
-          transition={{ duration: 1.0, delay: 0.25, ease: 'easeOut' }}
-          className="absolute inset-2 rounded-full bg-delishio-lime/30"
+          initial={{ scale: 0.65, opacity: 0.7 }}
+          animate={{ scale: 1.32, opacity: 0 }}
+          transition={{ duration: 0.95, delay: 0.36, ease: 'easeOut' }}
+          className="absolute inset-2 rounded-[26px] bg-delishio-lime/30"
         />
 
-        {/* Core Deep Plum Crest with Animated Dual-Hand Clasp */}
+        {/* Layer 1: Electric Coral Color Sweep */}
         <motion.div
-          initial={{ scale: 0.72, opacity: 0 }}
-          animate={{ scale: [0.72, 1.06, 1], opacity: 1 }}
+          initial={{ scale: 0.45, rotate: -18, opacity: 0 }}
+          animate={{ scale: [0.45, 1.08, 0.92], rotate: [-18, 6, -4], opacity: [0, 1, 0.85] }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 w-[76px] h-[76px] rounded-full bg-[#230C33] border-[2.5px] border-delishio-lime shadow-[0_12px_28px_rgba(35,12,51,0.35),0_0_22px_rgba(185,245,39,0.35)] flex items-center justify-center overflow-hidden"
+          className="absolute w-[74px] h-[74px] rounded-[20px] bg-[#FF4D3D] shadow-md"
+        />
+
+        {/* Layer 2: Electric Lime Color Sweep */}
+        <motion.div
+          initial={{ scale: 0.5, rotate: 16, opacity: 0 }}
+          animate={{ scale: [0.5, 1.06, 0.95], rotate: [16, -5, 3], opacity: [0, 1, 0.9] }}
+          transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute w-[74px] h-[74px] rounded-[20px] bg-[#B9F527] shadow-md"
+        />
+
+        {/* Layer 3: Final Deep Plum Squircle Locking In With Brand Logo */}
+        <motion.div
+          initial={{ scale: 0.55, opacity: 0 }}
+          animate={{ scale: [0.55, 1.08, 1], opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 w-[74px] h-[74px] rounded-[20px] bg-[#230C33] border-[2px] border-delishio-lime/80 shadow-[0_14px_30px_rgba(35,12,51,0.34),0_0_24px_rgba(185,245,39,0.3)] flex items-center justify-center overflow-hidden"
         >
-          <svg viewBox="0 0 80 80" className="w-16 h-16" fill="none">
-            {/* Left Sleeve + Hand (Electric Coral — Delishio) sliding in */}
-            <motion.g
-              initial={{ x: -16, y: 6, opacity: 0 }}
-              animate={{ x: 0, y: 0, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.1 }}
-            >
-              <path
-                d="M8 46L22 33C24.5 30.8 28 30.6 31 32.5L40 38.5L35 45.5L26 40L15 52L8 46Z"
-                fill="#FF4D3D"
-              />
-              <path
-                d="M32 39.5L41.5 34.5C43.5 33.4 45.8 34.2 46.8 36C47.7 37.8 47 40 45.2 41L36 46L32 39.5Z"
-                fill="#FF8375"
-              />
-            </motion.g>
-
-            {/* Right Sleeve + Hand (Electric Lime/Mint — Partner/Diner) sliding in */}
-            <motion.g
-              initial={{ x: 16, y: 6, opacity: 0 }}
-              animate={{ x: 0, y: 0, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.1 }}
-            >
-              <path
-                d="M72 46L58 33C55.5 30.8 52 30.6 49 32.5L36 40.5L40.5 47.5L54 40L65 52L72 46Z"
-                fill="#B9F527"
-              />
-              {/* Clasped Fingers */}
-              <path
-                d="M34 45.5C32.5 46.5 32.2 48.5 33.4 49.8C34.5 51 36.4 51.1 37.8 50L44.5 44.5L40.5 40.5L34 45.5Z"
-                fill="#34D399"
-              />
-              <path
-                d="M39 49.5C37.8 50.6 37.9 52.5 39.2 53.5C40.4 54.4 42.1 54.2 43.2 53.1L48 48.2L44.5 44.8L39 49.5Z"
-                fill="#34D399"
-              />
-            </motion.g>
-
-            {/* Trust Sparkle Crown Appearing at Moment of Clasp */}
+          <svg viewBox="0 0 64 64" className="w-[62px] h-[62px]" fill="none">
+            {/* Animated Electric Lime "d" */}
             <motion.path
-              d="M40 13L42 20L49 22L42 24L40 31L38 24L31 22L38 20L40 13Z"
+              fillRule="evenodd"
+              clipRule="evenodd"
+              d="M32 19.5C32 19.5 34.8 20.6 36.2 23C37.3 24.9 38 26.8 39 27.6V50H32.2V46.6C30.2 49.3 27.2 50.8 23.6 50.8C16.8 50.8 11.8 45.2 11.8 37.3C11.8 29.4 16.8 23.8 23.6 23.8C27.2 23.8 30.2 25.3 32 28V19.5ZM25.4 30.6C21.6 30.6 18.9 33.4 18.9 37.3C18.9 41.2 21.6 44 25.4 44C29.3 44 32 41.2 32 37.3C32 33.4 29.3 30.6 25.4 30.6Z"
               fill="#B9F527"
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: [0, 1.3, 1], opacity: 1 }}
-              transition={{ duration: 0.45, delay: 0.32, ease: 'easeOut' }}
-              style={{ transformOrigin: '40px 22px' }}
+              initial={{ y: 14, scale: 0.72, opacity: 0 }}
+              animate={{ y: 0, scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.28 }}
+              style={{ transformOrigin: '26px 36px' }}
+            />
+
+            {/* Animated Electric Coral Sparkle Star Popping Into Position */}
+            <motion.path
+              d="M44 9C45 16.2 46.3 17.5 53.5 18.5C46.3 19.5 45 20.8 44 28C43 20.8 41.7 19.5 34.5 18.5C41.7 17.5 43 16.2 44 9Z"
+              fill="#FF4D3D"
+              initial={{ scale: 0, rotate: -55, opacity: 0 }}
+              animate={{ scale: [0, 1.32, 1], rotate: [-55, 10, 0], opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transformOrigin: '44px 18.5px' }}
             />
           </svg>
         </motion.div>
@@ -270,7 +261,7 @@ export const TrustHandshakeAnimation: React.FC<TrustHandshakeAnimationProps> = (
       <motion.div
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
+        transition={{ delay: 0.42 }}
         className="mt-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8FFF3] border border-[#34D399]/50 text-[#0F5132] text-[10px] font-mono uppercase tracking-wider font-extrabold"
       >
         <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
