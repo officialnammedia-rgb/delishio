@@ -12,15 +12,34 @@ interface HeroProps {
 const KINETIC_WORDS = ['the extra.', 'the 35% cut.', 'the fees.', 'the surge.'];
 
 export const Hero: React.FC<HeroProps> = ({ onOpenOrderModal, onOpenPartnerModal }) => {
-  const desktopVideoRef = useRef<HTMLVideoElement>(null);
-  const mobileVideoRef = useRef<HTMLVideoElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true
+  );
+  const [canHover, setCanHover] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [wordIdx, setWordIdx] = useState(0);
   const [videoLoaded, setVideoLoaded] = useState(false);
   const [spotlight, setSpotlight] = useState({ x: 50, y: 50 });
+
+  useEffect(() => {
+    const mqDesktop = window.matchMedia('(min-width: 768px)');
+    const mqHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const updateMedia = () => {
+      setIsDesktop(mqDesktop.matches);
+      setCanHover(mqHover.matches);
+    };
+    updateMedia();
+    mqDesktop.addEventListener('change', updateMedia);
+    mqHover.addEventListener('change', updateMedia);
+    return () => {
+      mqDesktop.removeEventListener('change', updateMedia);
+      mqHover.removeEventListener('change', updateMedia);
+    };
+  }, []);
 
   useEffect(() => {
     const wordTimer = setInterval(() => {
@@ -30,8 +49,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrderModal, onOpenPartnerModal
   }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (shouldReduceMotion || !sectionRef.current) return;
-    if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return;
+    if (shouldReduceMotion || !canHover || !sectionRef.current) return;
     const rect = sectionRef.current.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
@@ -39,93 +57,79 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrderModal, onOpenPartnerModal
   };
 
   const togglePlay = () => {
-    const activeVideo =
-      desktopVideoRef.current && window.innerWidth >= 768
-        ? desktopVideoRef.current
-        : mobileVideoRef.current || desktopVideoRef.current;
-
-    if (activeVideo) {
-      if (activeVideo.paused) {
-        desktopVideoRef.current?.play().catch(() => {});
-        mobileVideoRef.current?.play().catch(() => {});
-        setIsPlaying(true);
-      } else {
-        desktopVideoRef.current?.pause();
-        mobileVideoRef.current?.pause();
-        setIsPlaying(false);
-      }
-      playTactileClick('tap');
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video.play().catch(() => {});
+      setIsPlaying(true);
+    } else {
+      video.pause();
+      setIsPlaying(false);
     }
+    playTactileClick('tap');
   };
 
   const scrollToNext = () => {
     playTactileClick('tab');
-    const el = document.getElementById('why');
+    const el = document.getElementById('partner-rates') || document.getElementById('why');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
+
+  const videoSrc = isDesktop ? '/videos/hero-food.mp4' : '/videos/hero-food-mobile.mp4';
 
   return (
     <section
       ref={sectionRef}
-      onMouseMove={handleMouseMove}
+      onMouseMove={canHover ? handleMouseMove : undefined}
       className="relative w-full min-h-screen min-h-[100dvh] flex flex-col justify-between items-center overflow-hidden bg-delishio-dark pt-20 sm:pt-24 pb-6 sm:pb-8 px-4 sm:px-6"
     >
-      {/* Full-Bleed Live-Action Energetic Food Video */}
+      {/* Full-Bleed Live-Action Energetic Food Video (Single Source Rendered Per Device) */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <div
-          className={`absolute inset-0 bg-cover bg-center transition-opacity duration-700 ${videoLoaded ? 'opacity-0' : 'opacity-100'
-            }`}
+          className={`absolute inset-0 bg-cover bg-center transition-opacity duration-500 ${
+            videoLoaded ? 'opacity-0' : 'opacity-100'
+          }`}
           style={{ backgroundImage: `url('/images/hero-poster.webp')` }}
         />
 
         <video
-          ref={desktopVideoRef}
+          key={videoSrc}
+          ref={videoRef}
           autoPlay
           muted
           loop
           playsInline
           preload="metadata"
           onLoadedData={() => setVideoLoaded(true)}
-          className="hidden md:block w-full h-full object-cover object-center scale-[1.03] filter brightness-[0.86] contrast-[1.08] saturate-[1.16]"
+          className="w-full h-full object-cover object-center scale-[1.02]"
           poster="/images/hero-poster.webp"
         >
-          <source src="/videos/hero-food.mp4" type="video/mp4" />
+          <source src={videoSrc} type="video/mp4" />
         </video>
 
-        <video
-          ref={mobileVideoRef}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          onLoadedData={() => setVideoLoaded(true)}
-          className="md:hidden w-full h-full object-cover object-center scale-[1.03] filter brightness-[0.82] contrast-[1.08] saturate-[1.15]"
-          poster="/images/hero-poster.webp"
-        >
-          <source src="/videos/hero-food-mobile.mp4" type="video/mp4" />
-        </video>
+        {/* Film grain kept desktop-only so mobile video compositing stays 60fps */}
+        <div className="hidden md:block absolute inset-0 film-grain opacity-30" />
 
-        <div className="absolute inset-0 film-grain opacity-35" />
+        {/* Interactive Subtle Electric Coral Spotlight (Hover devices only) */}
+        {canHover && (
+          <div
+            className="absolute inset-0 transition-opacity duration-300"
+            style={{
+              background: `radial-gradient(560px circle at ${spotlight.x}% ${spotlight.y}%, rgba(255, 77, 61, 0.22), transparent 65%)`,
+            }}
+          />
+        )}
 
-        {/* Interactive Subtle Electric Coral Spotlight */}
-        <div
-          className="absolute inset-0 transition-opacity duration-300"
-          style={{
-            background: `radial-gradient(560px circle at ${spotlight.x}% ${spotlight.y}%, rgba(255, 77, 61, 0.22), transparent 65%)`,
-          }}
-        />
-
-        {/* Light Deep Plum Tint (#230C33) — Video stays vivid & visible while text pops */}
-        <div className="absolute inset-0 bg-[#230C33]/35" />
+        {/* Balanced Deep Plum Tint (#230C33) — Crisp contrast without expensive per-frame filters */}
+        <div className="absolute inset-0 bg-[#230C33]/42" />
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 65% 55% at 50% 50%, rgba(35,12,51,0.58) 0%, rgba(35,12,51,0.26) 60%, rgba(22,6,34,0.62) 100%)',
+              'radial-gradient(ellipse 68% 58% at 50% 50%, rgba(35,12,51,0.58) 0%, rgba(35,12,51,0.32) 60%, rgba(22,6,34,0.68) 100%)',
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#230C33]/85 via-transparent to-[#230C33]/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#230C33]/85 via-transparent to-[#230C33]/45" />
       </div>
 
       {/* Top Spacer */}
@@ -137,8 +141,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrderModal, onOpenPartnerModal
         <motion.div
           initial={shouldReduceMotion ? false : { opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-[#160622]/75 backdrop-blur-md border border-white/15 mb-4 sm:mb-5 text-[10px] sm:text-[11px] font-mono tracking-wider uppercase text-white shadow-lg"
+          transition={{ duration: 0.45 }}
+          className="inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-[#160622]/80 md:backdrop-blur-md border border-white/15 mb-4 sm:mb-5 text-[10px] sm:text-[11px] font-mono tracking-wider uppercase text-white shadow-lg"
         >
           <span className="w-2 h-2 rounded-full bg-[#FF4D3D] animate-ping" />
           <span>West Delhi Pilot</span>
@@ -152,46 +156,49 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrderModal, onOpenPartnerModal
 
         {/* Centered Brand Wordmark */}
         <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="mb-3 sm:mb-4 flex items-center justify-center select-none"
         >
-          <DelishioLogo variant="light" className="h-10 min-[400px]:h-12 sm:h-14 md:h-15 lg:h-16 w-auto drop-shadow-[0_10px_28px_rgba(22,6,34,0.75)]" />
+          <DelishioLogo variant="light" className="h-10 min-[400px]:h-12 sm:h-14 md:h-15 lg:h-16 w-auto" />
         </motion.div>
 
-        {/* Concentrated Kinetic Centered Display Headline — Popping Out */}
-        <h1 className="text-[42px] min-[400px]:text-5xl sm:text-6xl md:text-7xl lg:text-[84px] xl:text-[94px] [@media(max-height:760px)]:lg:text-[76px] font-black tracking-[-0.045em] leading-[0.94] text-white select-none drop-shadow-[0_12px_38px_rgba(22,6,34,0.9)]">
-          <span className="block overflow-hidden pb-1">
+        {/* Concentrated Kinetic Centered Display Headline — Full Descender Clearance */}
+        <h1
+          className="text-[40px] min-[390px]:text-[44px] min-[430px]:text-5xl sm:text-6xl md:text-7xl lg:text-[84px] xl:text-[94px] [@media(max-height:760px)]:lg:text-[76px] font-black tracking-[-0.04em] leading-[1.03] text-white select-none w-full"
+          style={{ textShadow: '0 10px 30px rgba(22, 6, 34, 0.78)' }}
+        >
+          <span className="block overflow-hidden pb-[0.06em]">
             <motion.span
-              initial={shouldReduceMotion ? false : { y: '105%', opacity: 0 }}
+              initial={shouldReduceMotion ? false : { y: '100%', opacity: 0 }}
               animate={{ y: '0%', opacity: 1 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="block"
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="block will-change-transform"
             >
               Food, without
             </motion.span>
           </span>
 
-          <span className="relative inline-block pb-3 mt-1">
-            <div className="relative h-[1.06em] overflow-hidden px-1 sm:px-2">
+          <span className="relative inline-block pb-4 sm:pb-5 mt-0.5">
+            <div className="relative min-h-[1.24em] pb-[0.18em] overflow-hidden flex items-center justify-center px-3 sm:px-4">
               <AnimatePresence mode="wait">
                 <motion.span
                   key={wordIdx}
-                  initial={shouldReduceMotion ? false : { y: '95%', opacity: 0, rotateX: -25 }}
-                  animate={{ y: '0%', opacity: 1, rotateX: 0 }}
-                  exit={shouldReduceMotion ? undefined : { y: '-95%', opacity: 0, rotateX: 25 }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="block kinetic-ember-text drop-shadow-[0_12px_35px_rgba(255,77,61,0.5)] whitespace-nowrap"
+                  initial={shouldReduceMotion ? false : { y: '70%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  exit={shouldReduceMotion ? undefined : { y: '-70%', opacity: 0 }}
+                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                  className="block kinetic-ember-text leading-[1.08] whitespace-nowrap will-change-transform"
                 >
                   {KINETIC_WORDS[wordIdx]}
                 </motion.span>
               </AnimatePresence>
             </div>
 
-            {/* Centered Animated Electric Coral Brush Stroke Underline */}
+            {/* Centered Animated Electric Coral Brush Stroke Underline — Safely Below "g" Descender */}
             <svg
-              className="absolute left-1/2 -translate-x-1/2 -bottom-0.5 w-[92%] h-3 sm:h-3.5 pointer-events-none"
+              className="absolute left-1/2 -translate-x-1/2 bottom-0.5 sm:bottom-1 w-[86%] h-3 sm:h-3.5 pointer-events-none"
               viewBox="0 0 420 14"
               fill="none"
               preserveAspectRatio="none"
@@ -203,7 +210,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrderModal, onOpenPartnerModal
                 strokeLinecap="round"
                 initial={shouldReduceMotion ? false : { pathLength: 0, opacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ duration: 0.85, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.75, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
               />
             </svg>
           </span>

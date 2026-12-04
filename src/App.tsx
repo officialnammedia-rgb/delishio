@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import Lenis from 'lenis';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
@@ -8,9 +9,14 @@ import { EcosystemSection } from './components/EcosystemSection';
 import { RolloutSection } from './components/RolloutSection';
 import { FinalCTA } from './components/FinalCTA';
 import { Footer } from './components/Footer';
-import { PartnerModal } from './components/PartnerModal';
-import { EarlyAccessModal } from './components/EarlyAccessModal';
 import { initAnalytics } from './utils/analytics';
+
+const PartnerModal = lazy(() =>
+  import('./components/PartnerModal').then((m) => ({ default: m.PartnerModal }))
+);
+const EarlyAccessModal = lazy(() =>
+  import('./components/EarlyAccessModal').then((m) => ({ default: m.EarlyAccessModal }))
+);
 
 export const App: React.FC = () => {
   const [partnerModalOpen, setPartnerModalOpen] = useState(false);
@@ -21,15 +27,16 @@ export const App: React.FC = () => {
     initAnalytics();
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    // Keep native 120Hz hardware scrolling on phones/tablets; run Lenis smooth-wheel on desktop/laptops
+    if (prefersReducedMotion || isCoarsePointer) return;
 
     const lenis = new Lenis({
       lerp: 0.085,
-      duration: 1.15,
+      duration: 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       smoothWheel: true,
-      touchMultiplier: 1.35,
     });
     lenisRef.current = lenis;
 
@@ -62,51 +69,59 @@ export const App: React.FC = () => {
   }, [partnerModalOpen, orderModalOpen]);
 
   return (
-    <div className="min-h-screen bg-delishio-bg text-delishio-ink font-sans selection:bg-delishio-ember selection:text-white">
-      <Navbar
-        onOpenPartnerModal={() => setPartnerModalOpen(true)}
-        onOpenOrderModal={() => setOrderModalOpen(true)}
-      />
-
-      <main>
-        <Hero
-          onOpenOrderModal={() => setOrderModalOpen(true)}
-          onOpenPartnerModal={() => setPartnerModalOpen(true)}
-        />
-
-        <PartnerRatesSection
-          onOpenPartnerModal={() => setPartnerModalOpen(true)}
-        />
-
-        <ProblemSection />
-
-        <EcosystemSection
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-delishio-bg text-delishio-ink font-sans selection:bg-delishio-ember selection:text-white">
+        <Navbar
           onOpenPartnerModal={() => setPartnerModalOpen(true)}
           onOpenOrderModal={() => setOrderModalOpen(true)}
         />
 
-        <RolloutSection />
+        <main>
+          <Hero
+            onOpenOrderModal={() => setOrderModalOpen(true)}
+            onOpenPartnerModal={() => setPartnerModalOpen(true)}
+          />
 
-        <FinalCTA
-          onOpenOrderModal={() => setOrderModalOpen(true)}
+          <PartnerRatesSection
+            onOpenPartnerModal={() => setPartnerModalOpen(true)}
+          />
+
+          <ProblemSection />
+
+          <EcosystemSection
+            onOpenPartnerModal={() => setPartnerModalOpen(true)}
+            onOpenOrderModal={() => setOrderModalOpen(true)}
+          />
+
+          <RolloutSection />
+
+          <FinalCTA
+            onOpenOrderModal={() => setOrderModalOpen(true)}
+            onOpenPartnerModal={() => setPartnerModalOpen(true)}
+          />
+        </main>
+
+        <Footer
           onOpenPartnerModal={() => setPartnerModalOpen(true)}
+          onOpenOrderModal={() => setOrderModalOpen(true)}
         />
-      </main>
 
-      <Footer
-        onOpenPartnerModal={() => setPartnerModalOpen(true)}
-        onOpenOrderModal={() => setOrderModalOpen(true)}
-      />
+        <Suspense fallback={null}>
+          {partnerModalOpen && (
+            <PartnerModal
+              isOpen={partnerModalOpen}
+              onClose={() => setPartnerModalOpen(false)}
+            />
+          )}
 
-      <PartnerModal
-        isOpen={partnerModalOpen}
-        onClose={() => setPartnerModalOpen(false)}
-      />
-
-      <EarlyAccessModal
-        isOpen={orderModalOpen}
-        onClose={() => setOrderModalOpen(false)}
-      />
-    </div>
+          {orderModalOpen && (
+            <EarlyAccessModal
+              isOpen={orderModalOpen}
+              onClose={() => setOrderModalOpen(false)}
+            />
+          )}
+        </Suspense>
+      </div>
+    </MotionConfig>
   );
 };

@@ -12,8 +12,13 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenOrderModal, onOpenPart
   return (
     <section className="w-full py-8 sm:py-14 lg:py-16 bg-delishio-bg px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto rounded-[28px] sm:rounded-[40px] lg:rounded-[48px] bg-[#230C33] text-white py-14 sm:py-20 lg:py-28 px-5 sm:px-10 lg:px-12 relative overflow-hidden studio-shadow border border-white/10">
-        {/* Electric Coral Glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[360px] bg-delishio-ember/25 rounded-full blur-[150px] pointer-events-none" />
+        {/* Electric Coral Glow — Zero-blur radial gradient for smooth mobile GPU */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: 'radial-gradient(circle 340px at 50% 48%, rgba(255, 77, 61, 0.24), transparent 72%)',
+          }}
+        />
 
         {/* Tactile Rotating Lime Stamp (Desktop Corner Creative) */}
         <div className="hidden lg:block absolute top-8 right-10 z-10 rotate-6 opacity-95 pointer-events-none">
