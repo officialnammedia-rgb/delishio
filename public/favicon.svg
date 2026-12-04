@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Transparent outer background; Deep Plum rounded squircle -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#230C33"/>
+  <!-- Electric Lime "d" with top-right star scoop -->
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M32 19.5C32 19.5 34.8 20.6 36.2 23C37.3 24.9 38 26.8 39 27.6V50H32.2V46.6C30.2 49.3 27.2 50.8 23.6 50.8C16.8 50.8 11.8 45.2 11.8 37.3C11.8 29.4 16.8 23.8 23.6 23.8C27.2 23.8 30.2 25.3 32 28V19.5ZM25.4 30.6C21.6 30.6 18.9 33.4 18.9 37.3C18.9 41.2 21.6 44 25.4 44C29.3 44 32 41.2 32 37.3C32 33.4 29.3 30.6 25.4 30.6Z"
+    fill="#B9F527"
+  />
+  <!-- Electric Coral 4-point sparkle -->
+  <path
+    d="M44 9C45 16.2 46.3 17.5 53.5 18.5C46.3 19.5 45 20.8 44 28C43 20.8 41.7 19.5 34.5 18.5C41.7 17.5 43 16.2 44 9Z"
+    fill="#FF4D3D"
+  />
+</svg>
