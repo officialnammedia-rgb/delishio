@@ -50,7 +50,10 @@ export async function submitPartnerLead(payload: PartnerLeadPayload): Promise<Su
     // Ignore storage quota / private mode issues
   }
 
-  const web3Key = (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined)?.trim();
+  const web3Key = (
+    (import.meta.env.VITE_WEB3FORMS_PARTNER_KEY as string | undefined) ||
+    (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined)
+  )?.trim();
   const formspreeUrl = (import.meta.env.VITE_FORMSPREE_PARTNER_URL as string | undefined)?.trim();
 
   if (web3Key) {
@@ -60,13 +63,23 @@ export async function submitPartnerLead(payload: PartnerLeadPayload): Promise<Su
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: web3Key,
-          subject: `[Delishio Founding Partner] ${payload.businessName} (${payload.region})`,
+          subject: `[Delishio Partner] ${payload.businessName} (${payload.region}) — ${payload.passCode}`,
           from_name: 'Delishio Partner Pre-Registration',
-          ...payload,
+          name: payload.ownerName,
+          email: payload.email,
+          replyto: payload.email,
+          phone: payload.phone,
+          restaurant_name: payload.businessName,
+          outlet_type: payload.outletType,
+          zone: payload.region,
           goals: payload.goals.join(', '),
+          pass_code: payload.passCode,
         }),
       });
-      if (!res.ok) throw new Error('Submission failed');
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.success === false) {
+        throw new Error(data?.message || 'Submission failed');
+      }
       return { ok: true, deliveredToBackend: true };
     } catch {
       return {
@@ -111,22 +124,33 @@ export async function submitWaitlistLead(payload: WaitlistLeadPayload): Promise<
     // Ignore private mode errors
   }
 
-  const web3Key = (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined)?.trim();
+  const web3Key = (
+    (import.meta.env.VITE_WEB3FORMS_WAITLIST_KEY as string | undefined) ||
+    (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined)
+  )?.trim();
   const formspreeUrl = (import.meta.env.VITE_FORMSPREE_WAITLIST_URL as string | undefined)?.trim();
 
   if (web3Key) {
     try {
+      const contact = payload.phoneOrEmail.trim();
+      const isEmail = validateEmail(contact);
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: web3Key,
-          subject: `[Delishio Diner Waitlist] ${payload.area}`,
+          subject: `[Delishio Diner Waitlist] ${payload.area} — ${payload.passCode}`,
           from_name: 'Delishio Diner Waitlist',
-          ...payload,
+          area: payload.area,
+          contact,
+          ...(isEmail ? { email: contact, replyto: contact } : { phone: contact }),
+          pass_code: payload.passCode,
         }),
       });
-      if (!res.ok) throw new Error('Submission failed');
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.success === false) {
+        throw new Error(data?.message || 'Submission failed');
+      }
       return { ok: true, deliveredToBackend: true };
     } catch {
       return {
