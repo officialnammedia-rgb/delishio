@@ -39,6 +39,9 @@ export function validatePhoneOrEmail(value: string): boolean {
   return validateEmail(v) || validateIndianPhone(v);
 }
 
+const DEFAULT_PARTNER_WEB3_KEY = '3114acaf-9986-46d0-b8e5-510927e30e43';
+const DEFAULT_WAITLIST_WEB3_KEY = '2d5444e9-cb78-411b-9fcd-4b8dd49fc6b7';
+
 async function deliverSubmission(
   web3Key: string | undefined,
   formspreeUrl: string | undefined,
@@ -48,14 +51,23 @@ async function deliverSubmission(
 ): Promise<SubmitResult> {
   if (web3Key) {
     try {
+      // Use native FormData so mobile/in-app browsers bypass CORS preflight issues cleanly
+      const body = new FormData();
+      body.append('access_key', web3Key);
+      Object.entries(web3Payload).forEach(([key, value]) => {
+        if (value) body.append(key, value);
+      });
+
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ access_key: web3Key, ...web3Payload }),
+        body,
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || data?.success === false) {
-        throw new Error(data?.message || 'Submission failed');
+        return {
+          ok: false,
+          error: data?.message || fallbackError,
+        };
       }
       return { ok: true };
     } catch {
@@ -91,8 +103,9 @@ export async function submitPartnerLead(payload: PartnerLeadPayload): Promise<Su
 
   const web3Key = (
     (import.meta.env.VITE_WEB3FORMS_PARTNER_KEY as string | undefined) ||
-    (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined)
-  )?.trim();
+    (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined) ||
+    DEFAULT_PARTNER_WEB3_KEY
+  ).trim();
   const formspreeUrl = (import.meta.env.VITE_FORMSPREE_PARTNER_URL as string | undefined)?.trim();
 
   return deliverSubmission(
@@ -136,8 +149,9 @@ export async function submitWaitlistLead(payload: WaitlistLeadPayload): Promise<
 
   const web3Key = (
     (import.meta.env.VITE_WEB3FORMS_WAITLIST_KEY as string | undefined) ||
-    (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined)
-  )?.trim();
+    (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined) ||
+    DEFAULT_WAITLIST_WEB3_KEY
+  ).trim();
   const formspreeUrl = (import.meta.env.VITE_FORMSPREE_WAITLIST_URL as string | undefined)?.trim();
   const contact = payload.phoneOrEmail.trim();
   const isEmail = validateEmail(contact);
