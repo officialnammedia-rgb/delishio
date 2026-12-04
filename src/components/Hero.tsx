@@ -165,16 +165,14 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrderModal, onOpenPartnerModal
         </motion.div>
 
         {/* Concentrated Kinetic Centered Display Headline — Full Descender Clearance */}
-        <h1
-          className="text-[40px] min-[390px]:text-[44px] min-[430px]:text-5xl sm:text-6xl md:text-7xl lg:text-[84px] xl:text-[94px] [@media(max-height:760px)]:lg:text-[76px] font-black tracking-[-0.04em] leading-[1.03] text-white select-none w-full"
-          style={{ textShadow: '0 10px 30px rgba(22, 6, 34, 0.78)' }}
-        >
+        <h1 className="text-[40px] min-[390px]:text-[44px] min-[430px]:text-5xl sm:text-6xl md:text-7xl lg:text-[84px] xl:text-[94px] [@media(max-height:760px)]:lg:text-[76px] font-black tracking-[-0.04em] leading-[1.03] text-white select-none w-full">
           <span className="block overflow-hidden pb-[0.06em]">
             <motion.span
               initial={shouldReduceMotion ? false : { y: '100%', opacity: 0 }}
               animate={{ y: '0%', opacity: 1 }}
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               className="block will-change-transform"
+              style={{ textShadow: '0 10px 30px rgba(22, 6, 34, 0.85)' }}
             >
               Food, without
             </motion.span>
@@ -185,11 +183,11 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrderModal, onOpenPartnerModal
               <AnimatePresence mode="wait">
                 <motion.span
                   key={wordIdx}
-                  initial={shouldReduceMotion ? false : { y: '70%', opacity: 0 }}
-                  animate={{ y: '0%', opacity: 1 }}
-                  exit={shouldReduceMotion ? undefined : { y: '-70%', opacity: 0 }}
-                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                  className="block kinetic-ember-text leading-[1.08] whitespace-nowrap will-change-transform"
+                  initial={shouldReduceMotion ? false : { y: '85%', opacity: 0, rotateX: -28, transformPerspective: 800 }}
+                  animate={{ y: '0%', opacity: 1, rotateX: 0, transformPerspective: 800 }}
+                  exit={shouldReduceMotion ? undefined : { y: '-85%', opacity: 0, rotateX: 28, transformPerspective: 800 }}
+                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                  className="block kinetic-ember-text leading-[1.08] whitespace-nowrap will-change-transform drop-shadow-[0_10px_28px_rgba(255,77,61,0.52)]"
                 >
                   {KINETIC_WORDS[wordIdx]}
                 </motion.span>

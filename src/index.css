@@ -103,20 +103,24 @@ html.lenis, html.lenis body {
   scrollbar-width: none;
 }
 
-/* Kinetic Shimmer Hero Text — Electric Coral Pop */
+/* Kinetic Shimmer Hero Text — Rich Electric Coral Pop + Sleek Glint */
 .kinetic-ember-text {
   background: linear-gradient(
     110deg,
     #FF4D3D 0%,
-    #FF8A7A 26%,
-    #FFFFFF 48%,
-    #FF5C4D 70%,
+    #FF4D3D 38%,
+    #FF8D7D 46%,
+    #FFF0ED 50%,
+    #FF8D7D 54%,
+    #FF4D3D 62%,
     #FF4D3D 100%
   );
-  background-size: 220% auto;
+  background-size: 240% auto;
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: shimmer 5s linear infinite;
+  text-shadow: none;
+  animation: shimmer 4.5s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
