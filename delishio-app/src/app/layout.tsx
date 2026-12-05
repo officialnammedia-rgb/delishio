@@ -1,24 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { DelishioProvider } from '@/context/DelishioContext';
 import { ReceiptDrawer } from '@/components/ReceiptDrawer';
 import { PartnerB2BModal } from '@/components/PartnerB2BModal';
 import { PwaRegister } from '@/components/PwaRegister';
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-jakarta',
-  display: 'swap',
-});
-
-const mono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['500', '700', '800'],
-  variable: '--font-mono',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'delishio — Fair Food Delivery',
@@ -53,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${mono.variable}`}>
+    <html lang="en">
       <body className="min-h-screen bg-[#230C33] text-[#FAF8F5] font-sans antialiased selection:bg-[#FF4D3D] selection:text-white">
         <DelishioProvider>
           <PwaRegister />
