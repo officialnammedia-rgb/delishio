@@ -16,7 +16,7 @@ export default function WelcomeScreen() {
   };
 
   return (
-    <main className="relative h-[100dvh] max-h-[100dvh] w-full bg-[#230C33] text-[#FAF8F5] flex flex-col justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] overflow-hidden select-none">
+    <main className="fixed inset-0 h-[100dvh] w-full bg-[#230C33] text-[#FAF8F5] flex flex-col justify-between px-5 pt-[max(0.85rem,env(safe-area-inset-top))] pb-[max(0.85rem,env(safe-area-inset-bottom))] overflow-hidden overscroll-none select-none">
       {/* Subtle Ambient Deep Plum + Coral Glow */}
       <div
         className="pointer-events-none fixed inset-0 z-0"
@@ -28,8 +28,8 @@ export default function WelcomeScreen() {
 
       <div className="relative z-10 w-full max-w-sm mx-auto h-full flex flex-col justify-between">
         {/* Clean Minimal Top Bar */}
-        <header className="flex items-center justify-between gap-2 flex-shrink-0 pt-1">
-          <DelishioWordmark variant="light" className="h-6 w-auto" />
+        <header className="flex items-center justify-between gap-2 flex-shrink-0">
+          <DelishioWordmark variant="light" className="h-5 sm:h-6 w-auto" />
 
           <button
             type="button"
@@ -44,9 +44,9 @@ export default function WelcomeScreen() {
           </button>
         </header>
 
-        {/* Centerpiece Circle + Floating Food & Badges (fits comfortably inside 100dvh) */}
+        {/* Centerpiece Circle + Floating Food & Badges */}
         <section className="flex flex-col items-center justify-center text-center my-auto min-h-0">
-          <div className="relative flex items-center justify-center w-[240px] h-[240px] sm:w-[276px] sm:h-[276px] mb-4 sm:mb-6">
+          <div className="relative flex items-center justify-center w-[224px] h-[224px] sm:w-[264px] sm:h-[264px] mb-4 sm:mb-5">
             {/* Soft Pulsing Outer Aura Ring */}
             <motion.div
               animate={{ scale: [1, 1.05, 1], opacity: [0.35, 0.55, 0.35] }}
@@ -59,7 +59,7 @@ export default function WelcomeScreen() {
               initial={{ scale: 0.88, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 210, damping: 22 }}
-              className="relative z-10 w-[196px] h-[196px] sm:w-[232px] sm:h-[232px] rounded-full bg-[#FF4D3D] overflow-hidden shadow-[0_20px_50px_rgba(255,77,61,0.34)] ring-2 ring-white/10"
+              className="relative z-10 w-[184px] h-[184px] sm:w-[220px] sm:h-[220px] rounded-full bg-[#FF4D3D] overflow-hidden shadow-[0_20px_50px_rgba(255,77,61,0.34)] ring-2 ring-white/10"
             >
               <img
                 src="/images/welcome-delivery.jpg"
@@ -83,7 +83,7 @@ export default function WelcomeScreen() {
                 y: { duration: 4.2, repeat: Infinity, ease: 'easeInOut' },
                 rotate: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
               }}
-              className="absolute top-2 left-0 z-20 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#2F1342] p-1 border border-white/15 shadow-xl pointer-events-none"
+              className="absolute top-1 left-0 z-20 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#2F1342] p-1 border border-white/15 shadow-xl pointer-events-none"
             >
               <img
                 src="/images/smash-burger-hero.jpg"
@@ -107,7 +107,7 @@ export default function WelcomeScreen() {
                 y: { duration: 3.8, repeat: Infinity, ease: 'easeInOut' },
                 rotate: { duration: 5, repeat: Infinity, ease: 'easeInOut' },
               }}
-              className="absolute top-4 -right-1 z-20 px-2.5 py-1 rounded-full bg-[#C6FF33] text-[#230C33] font-mono text-[10px] font-black shadow-lime-glow flex items-center gap-1 pointer-events-none"
+              className="absolute top-3 -right-1 z-20 px-2.5 py-1 rounded-full bg-[#C6FF33] text-[#230C33] font-mono text-[10px] font-black shadow-lime-glow flex items-center gap-1 pointer-events-none"
             >
               <Sparkles size={10} />
               <span>₹0 FEE</span>
@@ -128,12 +128,12 @@ export default function WelcomeScreen() {
                 y: { duration: 4.6, repeat: Infinity, ease: 'easeInOut' },
                 rotate: { duration: 6, repeat: Infinity, ease: 'easeInOut' },
               }}
-              className="absolute bottom-4 -left-1 z-20 px-2.5 py-1 rounded-xl bg-[#2F1342]/95 backdrop-blur-md border border-white/15 text-[#FAF8F5] font-mono text-[9px] font-extrabold shadow-xl pointer-events-none"
+              className="absolute bottom-3 -left-1 z-20 px-2.5 py-1 rounded-xl bg-[#2F1342]/95 backdrop-blur-md border border-white/15 text-[#FAF8F5] font-mono text-[9px] font-extrabold shadow-xl pointer-events-none"
             >
               REAL MENU PRICE
             </motion.div>
 
-            {/* Floating Food 2 — Bottom-Right Dessert / Sliders */}
+            {/* Floating Food 2 — Bottom-Right Sliders */}
             <motion.div
               initial={{ opacity: 0, scale: 0.7 }}
               animate={{
@@ -148,7 +148,7 @@ export default function WelcomeScreen() {
                 y: { duration: 4.4, repeat: Infinity, ease: 'easeInOut' },
                 rotate: { duration: 5.8, repeat: Infinity, ease: 'easeInOut' },
               }}
-              className="absolute bottom-2 right-0 z-20 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#2F1342] p-1 border border-white/15 shadow-xl pointer-events-none"
+              className="absolute bottom-1 right-0 z-20 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#2F1342] p-1 border border-white/15 shadow-xl pointer-events-none"
             >
               <img
                 src="/images/buns-bakes.jpg"
@@ -183,7 +183,7 @@ export default function WelcomeScreen() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.1 }}
-            className="text-[28px] sm:text-[34px] font-extrabold tracking-[-0.035em] leading-[1.06] text-[#FAF8F5]"
+            className="text-[26px] sm:text-[32px] font-extrabold tracking-[-0.035em] leading-[1.06] text-[#FAF8F5]"
           >
             Fair Food Delivery <br />
             at Your Door
@@ -193,14 +193,14 @@ export default function WelcomeScreen() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.16 }}
-            className="mt-2.5 text-xs sm:text-sm text-white/65 max-w-[272px] leading-relaxed"
+            className="mt-2 text-xs sm:text-sm text-white/65 max-w-[264px] leading-snug"
           >
-            Dine-in prices with <span className="text-[#C6FF33] font-semibold">₹0 platform fees</span> for you, and flat 10–12% rates for local kitchens.
+            Dine-in prices with <span className="text-[#C6FF33] font-semibold">₹0 platform fees</span> for you, and flat 10–12% rates for kitchens.
           </motion.p>
         </section>
 
         {/* Bottom Focused CTA */}
-        <footer className="space-y-2.5 flex-shrink-0 pb-1">
+        <footer className="space-y-2 flex-shrink-0">
           <motion.button
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -209,10 +209,10 @@ export default function WelcomeScreen() {
             whileTap={{ scale: 0.97 }}
             type="button"
             onClick={enterMarketplace}
-            className="w-full py-3.5 sm:py-4 px-6 rounded-full bg-[#FF4D3D] hover:bg-[#ea4233] text-white font-extrabold text-[15px] sm:text-base tracking-tight flex items-center justify-center gap-2.5 shadow-coral-glow transition-colors"
+            className="w-full py-3.5 px-6 rounded-full bg-[#FF4D3D] hover:bg-[#ea4233] text-white font-extrabold text-[15px] tracking-tight flex items-center justify-center gap-2.5 shadow-coral-glow transition-colors"
           >
             <span>Get Started</span>
-            <ArrowRight size={18} />
+            <ArrowRight size={17} />
           </motion.button>
 
           <div className="text-center font-mono text-[10px] text-white/45">

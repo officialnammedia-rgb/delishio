@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -15,18 +15,16 @@ import {
   ReceiptText,
   User,
   Store,
+  ShieldCheck,
   Sparkles,
   Check,
   ArrowUpRight,
-  Clock,
   Star,
-  TicketPercent,
   type LucideIcon,
 } from 'lucide-react';
 import {
   CATEGORY_PILLS,
   DELHI_LOCATIONS,
-  FEATURE_HERO_BANNERS,
   MARKETPLACE_MENU,
   RESTAURANTS,
   DishItem,
@@ -52,21 +50,10 @@ export default function MarketplaceScreen() {
     cartTotal,
     cartCount,
     totalSaved,
-    applyCoupon,
     orders,
   } = useDelishio();
 
   const [locationMenuOpen, setLocationMenuOpen] = useState(false);
-  const [bannerIndex, setBannerIndex] = useState(0);
-  const [bannerNotice, setBannerNotice] = useState<string | null>(null);
-
-  // Gently cycle the Feature & Offer Hero Carousel every 5s
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setBannerIndex((prev) => (prev + 1) % FEATURE_HERO_BANNERS.length);
-    }, 5200);
-    return () => clearInterval(timer);
-  }, []);
 
   const filteredRestaurants = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -84,8 +71,9 @@ export default function MarketplaceScreen() {
     });
   }, [activeCategory, searchQuery]);
 
-  const filteredDishes = useMemo(() => {
+  const searchedDishes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    if (!q && activeTab !== 'search') return [];
     return MARKETPLACE_MENU.filter((dish) => {
       const matchesCategory = activeCategory === 'All' || dish.category === activeCategory;
       const matchesSearch =
@@ -95,19 +83,7 @@ export default function MarketplaceScreen() {
         dish.category.toLowerCase().includes(q);
       return matchesCategory && matchesSearch;
     });
-  }, [activeCategory, searchQuery]);
-
-  const handleBannerAction = () => {
-    const activeSlide = FEATURE_HERO_BANNERS[bannerIndex];
-    if (activeSlide.filterCategory) {
-      setActiveCategory(activeSlide.filterCategory);
-    }
-    if (activeSlide.couponCode) {
-      const res = applyCoupon(activeSlide.couponCode);
-      setBannerNotice(res.message);
-      setTimeout(() => setBannerNotice(null), 2600);
-    }
-  };
+  }, [activeCategory, searchQuery, activeTab]);
 
   const quickAddDish = (e: React.MouseEvent, dish: DishItem) => {
     e.stopPropagation();
@@ -120,15 +96,13 @@ export default function MarketplaceScreen() {
   };
 
   const totalOrdersSavings = orders.reduce((sum, ord) => sum + ord.savedVsLegacy, 0);
-  const currentBanner = FEATURE_HERO_BANNERS[bannerIndex];
-
-  const featuredPrimary = RESTAURANTS[0]; // Smash & Co.
-  const featuredSide = [RESTAURANTS[1], RESTAURANTS[2]]; // Buns & Bakes, Bombay Burger Co.
+  const featuredPrimary = RESTAURANTS[0];
+  const featuredSide = [RESTAURANTS[1], RESTAURANTS[2]];
 
   return (
-    <div className="min-h-[100dvh] bg-[#230C33] text-[#FAF8F5] pb-40">
+    <div className="min-h-[100dvh] bg-[#230C33] text-[#FAF8F5] pb-36">
       <div className="w-full max-w-md md:max-w-xl mx-auto px-4 pt-3">
-        {/* 1. CLEAN MINIMAL TOP HEADER & SEARCH */}
+        {/* 1. CLEAN TOP HEADER & SEARCH */}
         <header className="sticky top-0 z-30 -mx-4 px-4 pt-1 pb-3 bg-[#230C33]/92 backdrop-blur-xl border-b border-white/[0.06]">
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <Link
@@ -206,7 +180,7 @@ export default function MarketplaceScreen() {
                   setActiveTab('home');
                 }
               }}
-              placeholder="Search restaurants or exact-price dishes..."
+              placeholder="Search kitchens or dishes..."
               className="w-full pl-9 pr-4 py-2.5 rounded-full bg-white/[0.06] border border-white/[0.08] text-xs sm:text-sm text-[#FAF8F5] placeholder:text-white/40 focus:outline-none focus:border-[#FF4D3D] transition-colors"
             />
           </div>
@@ -220,200 +194,55 @@ export default function MarketplaceScreen() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18 }}
-              className="pt-3.5 space-y-5"
+              className="pt-4 space-y-5"
             >
+              {/* HOME CURATED VIEW (Only when not searching) */}
               {activeTab === 'home' && !searchQuery.trim() && (
                 <>
-                  {/* 2. FEATURE & OFFER HERO CAROUSEL BANNER */}
-                  <section aria-label="Delishio features and offers">
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={currentBanner.id}
-                        initial={{ opacity: 0, x: 10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -10 }}
-                        transition={{ duration: 0.25 }}
-                        onClick={handleBannerAction}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => e.key === 'Enter' && handleBannerAction()}
-                        className={`relative rounded-[22px] p-4 cursor-pointer overflow-hidden border transition-all ${
-                          currentBanner.theme === 'lime'
-                            ? 'bg-[#C6FF33] text-[#230C33] border-transparent shadow-lime-glow'
-                            : currentBanner.theme === 'coral'
-                              ? 'bg-gradient-to-br from-[#FF4D3D] to-[#C8281D] text-white border-white/10 shadow-coral-glow'
-                              : 'bg-gradient-to-br from-[#3B1753] to-[#230C33] text-[#FAF8F5] border-white/15'
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <span
-                            className={`inline-flex items-center gap-1 font-mono text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                              currentBanner.theme === 'lime'
-                                ? 'bg-[#230C33] text-[#C6FF33]'
-                                : 'bg-black/25 text-[#C6FF33]'
-                            }`}
-                          >
-                            <TicketPercent size={10} />
-                            {currentBanner.badgeText}
-                          </span>
-                          <span className="font-mono text-[9px] font-bold opacity-75 uppercase tracking-wider">
-                            {currentBanner.eyebrow}
-                          </span>
-                        </div>
-
-                        <h2 className="text-lg sm:text-xl font-extrabold tracking-tight leading-tight mt-2.5">
-                          {currentBanner.title}
-                        </h2>
-                        <p
-                          className={`text-xs mt-1 leading-snug max-w-[92%] ${
-                            currentBanner.theme === 'lime' ? 'text-[#230C33]/80 font-semibold' : 'text-white/80'
-                          }`}
-                        >
-                          {currentBanner.subtitle}
-                        </p>
-
-                        <div className="mt-3 flex items-center justify-between">
-                          <span
-                            className={`inline-flex items-center gap-1 text-[11px] font-extrabold ${
-                              currentBanner.theme === 'lime' ? 'text-[#230C33]' : 'text-[#C6FF33]'
-                            }`}
-                          >
-                            {currentBanner.actionLabel} <ArrowUpRight size={13} />
-                          </span>
-
-                          {/* Slide Dots */}
-                          <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                            {FEATURE_HERO_BANNERS.map((slide, idx) => (
-                              <button
-                                key={slide.id}
-                                type="button"
-                                aria-label={`View feature banner ${idx + 1}`}
-                                onClick={() => setBannerIndex(idx)}
-                                className={`h-1.5 rounded-full transition-all ${
-                                  idx === bannerIndex
-                                    ? currentBanner.theme === 'lime'
-                                      ? 'w-5 bg-[#230C33]'
-                                      : 'w-5 bg-[#C6FF33]'
-                                    : currentBanner.theme === 'lime'
-                                      ? 'w-1.5 bg-[#230C33]/30'
-                                      : 'w-1.5 bg-white/30'
-                                }`}
-                              />
-                            ))}
-                          </div>
-                        </div>
-                      </motion.div>
-                    </AnimatePresence>
-
-                    {bannerNotice && (
-                      <div className="mt-2 px-3 py-1.5 rounded-full bg-[#2F1342] border border-[#C6FF33]/40 text-[#C6FF33] font-mono text-[11px] font-bold text-center">
-                        {bannerNotice}
-                      </div>
-                    )}
-                  </section>
-
-                  {/* 3. HORIZONTAL CATEGORY STRIP (Minimalist & Scannable) */}
-                  <section aria-label="Food categories">
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-xs font-mono uppercase tracking-wider text-white/55 font-bold">
-                        Categories
-                      </h3>
-                      {activeCategory !== 'All' && (
-                        <button
-                          type="button"
-                          onClick={() => setActiveCategory('All')}
-                          className="text-[11px] font-mono font-bold text-[#FF4D3D]"
-                        >
-                          Reset
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
-                      {CATEGORY_PILLS.map((cat) => {
-                        const active = activeCategory === cat.id;
-                        return (
-                          <button
-                            key={cat.id}
-                            type="button"
-                            onClick={() =>
-                              setActiveCategory(active && cat.id !== 'All' ? 'All' : cat.id)
-                            }
-                            className="flex flex-col items-center gap-1.5 flex-shrink-0 group"
-                          >
-                            <div
-                              className={`w-14 h-14 rounded-2xl p-0.5 transition-all ${
-                                active
-                                  ? 'bg-[#FF4D3D] shadow-coral-glow scale-105'
-                                  : 'bg-[#2F1342] border border-white/10 group-hover:border-white/30'
-                              }`}
-                            >
-                              <img
-                                src={cat.image}
-                                alt={cat.label}
-                                className="w-full h-full rounded-[14px] object-cover"
-                              />
-                            </div>
-                            <span
-                              className={`text-[10px] font-bold whitespace-nowrap ${
-                                active ? 'text-[#C6FF33]' : 'text-white/70'
-                              }`}
-                            >
-                              {cat.label}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-
-                  {/* 4. MINIMALIST BENTO SPOTLIGHT (Compact Asymmetric Grid on 'All') */}
+                  {/* 2. SIGNATURE ASYMMETRIC BENTO HERO (Minimal & Clean) */}
                   {activeCategory === 'All' && (
-                    <section aria-label="Spotlight kitchens" className="grid grid-cols-12 gap-2.5">
+                    <section aria-label="Featured kitchens" className="grid grid-cols-12 gap-3">
                       <Link
                         href={`/restaurant/${featuredPrimary.id}`}
-                        className="col-span-7 relative h-48 rounded-[22px] bg-[#2F1342] border border-white/[0.08] overflow-hidden group flex flex-col justify-between p-3"
+                        className="col-span-7 relative h-52 rounded-[24px] bg-[#2F1342] border border-white/[0.08] overflow-hidden group flex flex-col justify-between p-3.5"
                       >
                         <img
                           src={featuredPrimary.heroImage}
                           alt={featuredPrimary.name}
                           className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#190726] via-[#190726]/30 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#190726] via-[#190726]/25 to-transparent" />
                         <div className="relative z-10 flex items-center justify-between">
                           <span className="px-2 py-0.5 rounded-full bg-[#C6FF33] text-[#230C33] font-mono text-[9px] font-black">
-                            ₹0 FEE
+                            REAL PRICE
                           </span>
-                          <span className="px-2 py-0.5 rounded-full bg-[#230C33]/80 font-mono text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-[#230C33]/85 font-mono text-[10px] font-bold">
                             {featuredPrimary.rating} ★
                           </span>
                         </div>
                         <div className="relative z-10">
-                          <div className="font-mono text-[10px] text-[#FF4D3D] font-bold">
-                            {featuredPrimary.eta}
-                          </div>
-                          <div className="text-base font-extrabold text-[#FAF8F5] leading-tight">
+                          <div className="text-lg font-extrabold text-[#FAF8F5] leading-tight">
                             {featuredPrimary.name}
                           </div>
                           <div className="font-mono text-[11px] text-white/75 mt-0.5">
-                            From ₹{featuredPrimary.startingPrice}
+                            {featuredPrimary.eta} • ₹{featuredPrimary.startingPrice}+
                           </div>
                         </div>
                       </Link>
 
-                      <div className="col-span-5 flex flex-col gap-2.5">
+                      <div className="col-span-5 flex flex-col gap-3">
                         {featuredSide.map((rest) => (
                           <Link
                             key={rest.id}
                             href={`/restaurant/${rest.id}`}
-                            className="flex-1 relative rounded-[20px] bg-[#2F1342] border border-white/[0.08] overflow-hidden group flex flex-col justify-between p-2.5"
+                            className="flex-1 relative rounded-[22px] bg-[#2F1342] border border-white/[0.08] overflow-hidden group flex flex-col justify-between p-3"
                           >
                             <img
                               src={rest.heroImage}
                               alt={rest.name}
                               className="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-500"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#190726] via-[#190726]/40 to-transparent" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#190726] via-[#190726]/35 to-transparent" />
                             <div className="relative z-10 flex justify-end">
                               <span className="px-1.5 py-0.5 rounded-full bg-[#230C33]/85 font-mono text-[9px] font-bold text-[#C6FF33]">
                                 {rest.rating} ★
@@ -423,8 +252,8 @@ export default function MarketplaceScreen() {
                               <div className="text-xs font-extrabold text-[#FAF8F5] leading-tight truncate">
                                 {rest.name}
                               </div>
-                              <div className="font-mono text-[10px] text-white/75">
-                                {rest.eta} • ₹{rest.startingPrice}+
+                              <div className="font-mono text-[10px] text-white/70">
+                                {rest.eta}
                               </div>
                             </div>
                           </Link>
@@ -432,10 +261,58 @@ export default function MarketplaceScreen() {
                       </div>
                     </section>
                   )}
+
+                  {/* 3. CRISP ELECTRIC LIME TRUST STRIP */}
+                  <section
+                    aria-label="Zero platform fee guarantee"
+                    className="rounded-[20px] bg-[#C6FF33] text-[#230C33] px-4 py-3 shadow-lime-glow flex items-center justify-between gap-3"
+                  >
+                    <div>
+                      <div className="font-mono text-xs font-black tracking-tight uppercase">
+                        ₹0 PLATFORM FEE • EXACT MENU PRICE
+                      </div>
+                      <div className="text-[11px] font-bold text-[#230C33]/80">
+                        No hidden costs. Real transparency.
+                      </div>
+                    </div>
+                    <div className="w-8 h-8 rounded-full bg-[#230C33] text-[#C6FF33] flex items-center justify-center flex-shrink-0">
+                      <ShieldCheck size={16} />
+                    </div>
+                  </section>
+
+                  {/* 4. SLEEK CATEGORY PILL BAR */}
+                  <section aria-label="Food categories">
+                    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                      {CATEGORY_PILLS.map((cat) => {
+                        const active = activeCategory === cat.id;
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() =>
+                              setActiveCategory(active && cat.id !== 'All' ? 'All' : cat.id)
+                            }
+                            className={`inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap transition-all flex-shrink-0 ${
+                              active
+                                ? 'bg-[#FF4D3D] border-[#FF4D3D] text-white shadow-coral-glow'
+                                : 'bg-[#2F1342] border-white/[0.08] text-white/75 hover:border-white/25'
+                            }`}
+                          >
+                            <img
+                              src={cat.image}
+                              alt=""
+                              className="w-6 h-6 rounded-full object-cover"
+                            />
+                            <span>{cat.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
                 </>
               )}
 
-              {/* Search Tab Popular Cravings */}
+              {/* SEARCH TAB QUICK TAGS */}
               {activeTab === 'search' && (
                 <div className="flex flex-wrap gap-1.5">
                   {['Smash', 'Biryani', 'Tacos', 'Brownie', 'Fries', 'Paneer'].map((term) => (
@@ -460,82 +337,64 @@ export default function MarketplaceScreen() {
                 </div>
               )}
 
-              {/* 5. MINIMALIST RESTAURANTS NEAR YOU (Opens Full Restaurant Page) */}
-              <section aria-label="Local kitchens" className="space-y-2.5">
+              {/* 5. SQUARE BENTO RESTAURANT GRID (Calm, Minimal, Zero Clutter) */}
+              <section aria-label="Kitchens near you" className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-extrabold tracking-tight text-[#FAF8F5]">
-                    {activeCategory === 'All'
-                      ? `All Kitchens (${filteredRestaurants.length})`
-                      : `${activeCategory} Kitchens`}
-                  </h3>
-                  <span className="font-mono text-[10px] text-[#C6FF33]">Dine-in prices</span>
-                </div>
-
-                <div className="space-y-2.5">
-                  {filteredRestaurants.map((rest) => (
-                    <Link
-                      key={rest.id}
-                      href={`/restaurant/${rest.id}`}
-                      className="block rounded-[22px] bg-[#2F1342] border border-white/[0.08] hover:border-white/25 p-3 transition-colors group"
-                    >
-                      <div className="flex items-center gap-3.5">
-                        <img
-                          src={rest.heroImage}
-                          alt={rest.name}
-                          className="w-20 h-20 rounded-2xl object-cover flex-shrink-0 group-hover:scale-[1.03] transition-transform"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-2">
-                            <h4 className="text-sm font-extrabold text-[#FAF8F5] truncate">
-                              {rest.name}
-                            </h4>
-                            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#230C33] font-mono text-[10px] font-extrabold text-[#C6FF33] flex-shrink-0">
-                              {rest.rating} <Star size={9} className="fill-[#C6FF33]" />
-                            </span>
-                          </div>
-
-                          <p className="text-[11px] text-white/60 truncate mt-0.5">
-                            {rest.cuisine}
-                          </p>
-
-                          <div className="mt-2 flex items-center justify-between text-[10px] font-mono">
-                            <span className="text-white/70 inline-flex items-center gap-1">
-                              <Clock size={10} className="text-[#FF4D3D]" /> {rest.eta} • ₹
-                              {rest.startingPrice}+
-                            </span>
-                            <span className="text-[#FF4D3D] font-bold inline-flex items-center gap-0.5">
-                              Menu <ChevronRight size={12} />
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </section>
-
-              {/* 6. QUICK DISH PICKS (Compact Feed matching active category / search) */}
-              <section aria-label="Popular dishes" className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-extrabold tracking-tight text-[#FAF8F5]">
-                    {searchQuery.trim()
-                      ? `Dishes matching “${searchQuery.trim()}”`
-                      : activeCategory === 'All'
-                        ? 'Quick Add Dishes'
-                        : `${activeCategory} Picks`}
+                    {activeCategory === 'All' ? 'Kitchens Near You' : activeCategory}
                   </h3>
                   <span className="font-mono text-[10px] text-white/50">
-                    {filteredDishes.length} items
+                    {filteredRestaurants.length} open
                   </span>
                 </div>
 
-                {filteredDishes.length === 0 ? (
-                  <div className="rounded-[22px] bg-[#2F1342] border border-white/[0.08] p-6 text-center text-xs text-white/65">
-                    No dishes match “{searchQuery}”. Try Smash, Biryani, Tacos, or Brownie.
+                {filteredRestaurants.length === 0 ? (
+                  <div className="rounded-[22px] bg-[#2F1342] border border-white/[0.08] p-6 text-center text-xs text-white/60">
+                    No kitchens match your filter right now.
                   </div>
                 ) : (
+                  <div className="grid grid-cols-2 gap-3.5">
+                    {filteredRestaurants.map((rest) => (
+                      <Link
+                        key={rest.id}
+                        href={`/restaurant/${rest.id}`}
+                        className="relative aspect-square rounded-[24px] bg-[#2F1342] border border-white/[0.08] hover:border-white/25 overflow-hidden group flex flex-col justify-between p-3.5 transition-colors"
+                      >
+                        <img
+                          src={rest.heroImage}
+                          alt={rest.name}
+                          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#160521] via-[#160521]/30 to-transparent" />
+
+                        <div className="relative z-10 flex justify-end">
+                          <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#230C33]/85 backdrop-blur-md font-mono text-[10px] font-extrabold text-[#C6FF33]">
+                            {rest.rating} <Star size={9} className="fill-[#C6FF33]" />
+                          </span>
+                        </div>
+
+                        <div className="relative z-10">
+                          <h4 className="text-sm font-extrabold text-[#FAF8F5] leading-tight truncate">
+                            {rest.name}
+                          </h4>
+                          <p className="font-mono text-[10px] text-white/75 mt-0.5 truncate">
+                            {rest.eta} • ₹{rest.startingPrice}+
+                          </p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {/* DISH SEARCH RESULTS (Only shown when actively searching or in Search tab) */}
+              {searchedDishes.length > 0 && (
+                <section aria-label="Dish matches" className="space-y-2.5 pt-1">
+                  <h3 className="text-sm font-extrabold tracking-tight text-[#FAF8F5]">
+                    Dishes ({searchedDishes.length})
+                  </h3>
                   <div className="space-y-2">
-                    {filteredDishes.map((dish) => (
+                    {searchedDishes.map((dish) => (
                       <motion.div
                         key={dish.id}
                         whileTap={{ scale: 0.99 }}
@@ -543,42 +402,37 @@ export default function MarketplaceScreen() {
                         role="button"
                         tabIndex={0}
                         onKeyDown={(e) => e.key === 'Enter' && openDishDrawer(dish)}
-                        className="rounded-[20px] bg-[#2F1342] border border-white/[0.08] hover:border-white/20 p-2.5 flex items-center gap-3 cursor-pointer transition-colors"
+                        className="rounded-[20px] bg-[#2F1342] border border-white/[0.08] p-2.5 flex items-center gap-3 cursor-pointer"
                       >
                         <img
                           src={dish.image}
                           alt={dish.name}
-                          className="w-16 h-16 rounded-2xl object-cover flex-shrink-0"
+                          className="w-14 h-14 rounded-2xl object-cover flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
                           <div className="text-xs font-extrabold text-[#FAF8F5] truncate">
                             {dish.name}
                           </div>
                           <div className="text-[11px] text-white/55 truncate">
-                            {dish.restaurant} • {dish.prepTime}
+                            {dish.restaurant}
                           </div>
-                          <div className="mt-1 flex items-center justify-between">
-                            <div className="font-mono text-xs font-black text-[#FAF8F5] tabular-price">
-                              ₹{dish.price}
-                              <span className="text-[10px] text-white/35 line-through ml-1.5">
-                                ₹{dish.price + dish.legacyExtra}
-                              </span>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={(e) => quickAddDish(e, dish)}
-                              aria-label={`Add ${dish.name}`}
-                              className="px-2.5 py-1 rounded-full bg-[#FF4D3D] text-white font-mono text-[10px] font-extrabold active:scale-90 transition-transform inline-flex items-center gap-0.5"
-                            >
-                              <Plus size={10} strokeWidth={3} /> ADD
-                            </button>
+                          <div className="font-mono text-xs font-black text-[#FAF8F5] mt-0.5 tabular-price">
+                            ₹{dish.price}
                           </div>
                         </div>
+                        <button
+                          type="button"
+                          onClick={(e) => quickAddDish(e, dish)}
+                          aria-label={`Add ${dish.name}`}
+                          className="px-3 py-1.5 rounded-full bg-[#FF4D3D] text-white font-mono text-[10px] font-extrabold inline-flex items-center gap-0.5"
+                        >
+                          <Plus size={10} strokeWidth={3} /> ADD
+                        </button>
                       </motion.div>
                     ))}
                   </div>
-                )}
-              </section>
+                </section>
+              )}
             </motion.main>
           )}
 
@@ -674,7 +528,7 @@ export default function MarketplaceScreen() {
         </AnimatePresence>
       </div>
 
-      {/* 7. STICKY FLOATING CHECKOUT PILL & 4-TAB BOTTOM NAV */}
+      {/* 6. FLOATING CHECKOUT PILL & 4-TAB BOTTOM NAV */}
       <div className="fixed bottom-0 left-0 right-0 z-40 px-4 pt-3 pb-[calc(0.85rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-[#230C33] via-[#230C33]/88 to-transparent pointer-events-none">
         <div className="max-w-md mx-auto space-y-2 pointer-events-auto">
           {cartCount > 0 && (

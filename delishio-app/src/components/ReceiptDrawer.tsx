@@ -195,49 +195,61 @@ export const ReceiptDrawer: React.FC = () => {
             </div>
           </div>
 
-          {/* Sticky Bottom Controls */}
-          <div className="flex-shrink-0 px-5 pt-3 pb-5 border-t border-white/[0.08] bg-[#230C33]/90 backdrop-blur-lg flex items-center gap-3">
-            {/* Live Quantity Stepper */}
-            <div className="inline-flex items-center gap-2 px-2 py-1.5 rounded-full bg-[#2F1342] border border-white/10">
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                aria-label="Decrease quantity"
-                className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-[#FAF8F5] active:scale-90 transition-transform"
-              >
-                <Minus size={14} />
-              </button>
-              <span className="w-5 text-center font-mono text-sm font-extrabold tabular-price">
-                {quantity}
-              </span>
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => q + 1)}
-                aria-label="Increase quantity"
-                className="w-8 h-8 rounded-full bg-[#FF4D3D] text-white flex items-center justify-center active:scale-90 transition-transform"
-              >
-                <Plus size={14} />
-              </button>
+          {/* Sticky Bottom Controls — Perfectly Aligned 2-Row Layout */}
+          <div className="flex-shrink-0 px-5 pt-3.5 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-white/[0.08] bg-[#230C33]/95 backdrop-blur-lg space-y-3">
+            {/* Row 1: Quantity Label + Aligned Stepper */}
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs font-extrabold text-[#FAF8F5]">Quantity</div>
+                <div className="font-mono text-[10px] text-[#C6FF33]">
+                  Save ₹{legacySaved} vs legacy apps
+                </div>
+              </div>
+
+              <div className="inline-flex items-center gap-3 px-2 py-1 rounded-full bg-[#2F1342] border border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-[#FAF8F5] active:scale-90 transition-transform"
+                >
+                  <Minus size={14} />
+                </button>
+                <span className="w-6 text-center font-mono text-sm font-black tabular-price">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => q + 1)}
+                  aria-label="Increase quantity"
+                  className="w-8 h-8 rounded-full bg-[#FF4D3D] text-white flex items-center justify-center active:scale-90 transition-transform"
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleSaveToBag}
-              className="flex-1 py-3 px-4 rounded-full bg-[#FF4D3D] hover:bg-[#e84233] text-white font-extrabold text-sm tracking-tight flex items-center justify-center gap-2 shadow-coral-glow active:scale-95 transition-all"
-            >
-              <ShoppingBag size={15} />
-              <span className="font-mono tabular-price">Add • ₹{itemTotal}</span>
-            </button>
+            {/* Row 2: Balanced Equal-Height Action Buttons */}
+            <div className="grid grid-cols-12 gap-2.5">
+              <button
+                type="button"
+                onClick={handleSaveToBag}
+                className="col-span-7 h-12 px-4 rounded-full bg-[#FF4D3D] hover:bg-[#e84233] text-white font-extrabold text-sm tracking-tight flex items-center justify-center gap-2 shadow-coral-glow active:scale-95 transition-all whitespace-nowrap"
+              >
+                <ShoppingBag size={15} />
+                <span className="font-mono tabular-price">Add • ₹{itemTotal}</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={handleInstantOrder}
-              title="Add & open full checkout with coupons"
-              className="py-3 px-3.5 rounded-full bg-[#C6FF33] text-[#230C33] font-extrabold text-xs tracking-tight flex items-center justify-center gap-1 shadow-lime-glow active:scale-95 transition-all whitespace-nowrap"
-            >
-              <ShieldCheck size={14} />
-              <span>Checkout</span>
-            </button>
+              <button
+                type="button"
+                onClick={handleInstantOrder}
+                title="Add & open checkout"
+                className="col-span-5 h-12 px-3 rounded-full bg-[#C6FF33] text-[#230C33] font-extrabold text-sm tracking-tight flex items-center justify-center gap-1.5 shadow-lime-glow active:scale-95 transition-all whitespace-nowrap"
+              >
+                <ShieldCheck size={15} />
+                <span>Checkout</span>
+              </button>
+            </div>
           </div>
         </motion.div>
       </div>
