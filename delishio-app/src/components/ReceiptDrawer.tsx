@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Minus, Plus, ShieldCheck, Check, ShoppingBag, Sparkles, Clock } from 'lucide-react';
 import { useDelishio } from '@/context/DelishioContext';
 
 export const ReceiptDrawer: React.FC = () => {
-  const { drawerDish, closeDishDrawer, cart, addOrUpdateCart, placeOrderNow } = useDelishio();
+  const router = useRouter();
+  const { drawerDish, closeDishDrawer, cart, addOrUpdateCart } = useDelishio();
   const [quantity, setQuantity] = useState(1);
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
 
@@ -50,7 +52,7 @@ export const ReceiptDrawer: React.FC = () => {
   const handleInstantOrder = () => {
     addOrUpdateCart(drawerDish, quantity, selectedAddons);
     closeDishDrawer();
-    placeOrderNow();
+    router.push('/checkout');
   };
 
   return (
@@ -230,11 +232,11 @@ export const ReceiptDrawer: React.FC = () => {
             <button
               type="button"
               onClick={handleInstantOrder}
-              title="Instant 1-Tap Direct Checkout"
+              title="Add & open full checkout with coupons"
               className="py-3 px-3.5 rounded-full bg-[#C6FF33] text-[#230C33] font-extrabold text-xs tracking-tight flex items-center justify-center gap-1 shadow-lime-glow active:scale-95 transition-all whitespace-nowrap"
             >
               <ShieldCheck size={14} />
-              <span>1-Tap</span>
+              <span>Checkout</span>
             </button>
           </div>
         </motion.div>

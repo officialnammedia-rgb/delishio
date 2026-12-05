@@ -1,7 +1,13 @@
 'use client';
 
 import React, { createContext, useContext, useState } from 'react';
-import { DishItem, HERO_FEATURED_DISH } from '@/data/marketplaceData';
+import {
+  COUPON_OFFERS,
+  CouponOffer,
+  DishItem,
+  FoodCategory,
+  HERO_FEATURED_DISH,
+} from '@/data/marketplaceData';
 
 export interface CartEntry {
   dish: DishItem;
@@ -12,22 +18,28 @@ export interface CartEntry {
 export interface PlacedOrder {
   id: string;
   itemsSummary: string;
+  subtotal: number;
+  couponCode?: string;
+  couponDiscount: number;
   total: number;
+  feeAndMarkupSaved: number;
   savedVsLegacy: number;
   location: string;
+  paymentMethod: string;
   eta: string;
   placedAt: string;
 }
 
 export type ActiveTab = 'home' | 'search' | 'orders' | 'profile';
+export type PaymentMethod = 'upi' | 'card' | 'cod';
 
 interface DelishioContextValue {
   location: string;
   setLocation: (loc: string) => void;
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
-  activeCategory: DishItem['category'] | 'All';
-  setActiveCategory: (cat: DishItem['category'] | 'All') => void;
+  activeCategory: FoodCategory | 'All';
+  setActiveCategory: (cat: FoodCategory | 'All') => void;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
   drawerDish: DishItem | null;
@@ -39,9 +51,21 @@ interface DelishioContextValue {
   cart: CartEntry[];
   addOrUpdateCart: (dish: DishItem, quantity: number, selectedAddonIds: string[]) => void;
   updateCartItemQty: (dishId: string, delta: number) => void;
+  clearCart: () => void;
   cartTotal: number;
   cartCount: number;
   cartSavings: number;
+  appliedCoupon: CouponOffer | null;
+  couponError: string | null;
+  applyCoupon: (rawCode: string) => { ok: boolean; message: string };
+  removeCoupon: () => void;
+  couponDiscount: number;
+  finalPayable: number;
+  totalSaved: number;
+  deliveryInstruction: string;
+  setDeliveryInstruction: (note: string) => void;
+  paymentMethod: PaymentMethod;
+  setPaymentMethod: (method: PaymentMethod) => void;
   orders: PlacedOrder[];
   placeOrderNow: () => PlacedOrder | null;
 }
@@ -51,12 +75,17 @@ const DelishioContext = createContext<DelishioContextValue | null>(null);
 export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [location, setLocation] = useState('Hauz Khas, New Delhi');
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
-  const [activeCategory, setActiveCategory] = useState<DishItem['category'] | 'All'>('All');
+  const [activeCategory, setActiveCategory] = useState<FoodCategory | 'All'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [drawerDish, setDrawerDish] = useState<DishItem | null>(null);
   const [partnerOpen, setPartnerOpen] = useState(false);
 
-  // Pre-seed bag with 1x Smash & Co. ₹189 so the sticky floating bar ("Order Now • ₹189") shines immediately
+  const [appliedCoupon, setAppliedCoupon] = useState<CouponOffer | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [deliveryInstruction, setDeliveryInstruction] = useState('Ring bell once & hand over');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('upi');
+
+  // Pre-seed bag with 1x Smash & Co. ₹189 so the checkout CTA & live totals feel alive immediately
   const [cart, setCart] = useState<CartEntry[]>([
     {
       dish: HERO_FEATURED_DISH,
@@ -69,9 +98,14 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     {
       id: 'DL-8841',
       itemsSummary: '1× Double Oklahoma Smash Burger',
-      total: 189,
-      savedVsLegacy: 68,
+      subtotal: 189,
+      couponCode: 'ZEROFEES',
+      couponDiscount: 30,
+      total: 159,
+      feeAndMarkupSaved: 68,
+      savedVsLegacy: 98,
       location: 'Hauz Khas, New Delhi',
+      paymentMethod: 'UPI • Instant',
       eta: 'Delivered in 19 mins',
       placedAt: 'Yesterday • ₹0 Platform Fee',
     },
@@ -107,6 +141,12 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     );
   };
 
+  const clearCart = () => {
+    setCart([]);
+    setAppliedCoupon(null);
+    setCouponError(null);
+  };
+
   const cartTotal = cart.reduce((sum, entry) => {
     const addonsSum = entry.selectedAddonIds.reduce((aSum, addonId) => {
       const found = entry.dish.addons.find((a) => a.id === addonId);
@@ -122,22 +162,79 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     0
   );
 
+  // Evaluate currently active coupon dynamically against cartTotal
+  const isCouponEligible = Boolean(appliedCoupon && cartTotal >= appliedCoupon.minOrder);
+
+  const couponDiscount =
+    appliedCoupon && isCouponEligible
+      ? appliedCoupon.type === 'flat'
+        ? Math.min(appliedCoupon.value, cartTotal)
+        : Math.min(
+            Math.round((cartTotal * appliedCoupon.value) / 100),
+            appliedCoupon.maxDiscount ?? 80
+          )
+      : 0;
+
+  const finalPayable = Math.max(0, cartTotal - couponDiscount);
+  const totalSaved = cartSavings + couponDiscount;
+
+  const applyCoupon = (rawCode: string): { ok: boolean; message: string } => {
+    const normalized = rawCode.trim().toUpperCase();
+    if (!normalized) {
+      setCouponError('Enter a valid coupon code.');
+      return { ok: false, message: 'Enter a valid coupon code.' };
+    }
+    const found = COUPON_OFFERS.find((c) => c.code === normalized);
+    if (!found) {
+      const msg = `"${normalized}" is invalid. Try ZEROFEES, DELISHIO50, or BENTO20.`;
+      setCouponError(msg);
+      return { ok: false, message: msg };
+    }
+    if (cartTotal < found.minOrder) {
+      const msg = `Add ₹${found.minOrder - cartTotal} more to unlock ${found.code} (min ₹${found.minOrder}).`;
+      setCouponError(msg);
+      return { ok: false, message: msg };
+    }
+    setAppliedCoupon(found);
+    setCouponError(null);
+    return { ok: true, message: `${found.code} applied!` };
+  };
+
+  const removeCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponError(null);
+  };
+
   const placeOrderNow = () => {
     if (cart.length === 0) return null;
     const summary = cart
       .map((entry) => `${entry.quantity}× ${entry.dish.name}`)
       .join(', ');
+    const methodLabel =
+      paymentMethod === 'upi'
+        ? 'UPI • Instant'
+        : paymentMethod === 'card'
+          ? 'Card • Zero Surcharge'
+          : 'Pay on Delivery';
+
     const newOrder: PlacedOrder = {
       id: `DL-${Math.floor(1000 + Math.random() * 8999)}`,
       itemsSummary: summary,
-      total: cartTotal,
-      savedVsLegacy: cartSavings,
+      subtotal: cartTotal,
+      couponCode: couponDiscount > 0 ? appliedCoupon?.code : undefined,
+      couponDiscount,
+      total: finalPayable,
+      feeAndMarkupSaved: cartSavings,
+      savedVsLegacy: totalSaved,
       location,
+      paymentMethod: methodLabel,
       eta: 'Kitchen Fired • ~18 mins',
       placedAt: 'Just now • ₹0 Platform Fee',
     };
     setOrders((prev) => [newOrder, ...prev]);
     setCart([]);
+    setAppliedCoupon(null);
+    setCouponError(null);
     setActiveTab('orders');
     return newOrder;
   };
@@ -162,9 +259,21 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         cart,
         addOrUpdateCart,
         updateCartItemQty,
+        clearCart,
         cartTotal,
         cartCount,
         cartSavings,
+        appliedCoupon,
+        couponError,
+        applyCoupon,
+        removeCoupon,
+        couponDiscount,
+        finalPayable,
+        totalSaved,
+        deliveryInstruction,
+        setDeliveryInstruction,
+        paymentMethod,
+        setPaymentMethod,
         orders,
         placeOrderNow,
       }}
