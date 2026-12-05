@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Transparent outer background; Deep Plum rounded squircle -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#230C33"/>
+  <!-- Cut geometric "d" from the wordmark -->
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M32.8 17.5H39.2V50.2H32.8V46.8C30.6 49.4 27.6 50.8 24.0 50.8C17.2 50.8 12.8 45.4 12.8 38.6C12.8 31.8 17.2 26.4 24.0 26.4C27.6 26.4 30.6 27.8 32.8 30.4V17.5ZM25.9 32.3C22.1 32.3 19.5 34.9 19.5 38.6C19.5 42.3 22.1 44.9 25.9 44.9C29.7 44.9 32.5 42.3 32.5 38.6C32.5 34.9 29.7 32.3 25.9 32.3Z"
+    fill="#B9F527"
+  />
+  <!-- Slender Electric Coral 4-point star aligned over the top-right shoulder of "d" -->
+  <path
+    d="M41.8 10.2C42.6 18.8 44.8 21.0 53.2 21.8C44.8 22.6 42.6 24.8 41.8 33.4C41.0 24.8 38.8 22.6 30.4 21.8C38.8 21.0 41.0 18.8 41.8 10.2Z"
+    fill="#FF4D3D"
+  />
+</svg>

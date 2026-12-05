@@ -4,6 +4,10 @@ node_modules/
 # Build output
 dist/
 .vite/
+.next/
+**/.next/
+out/
+**/out/
 
 # Environment variables (keep .env.example)
 .env
