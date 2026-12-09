@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Clock, Sparkles } from 'lucide-react';
+import { Clock, ShieldCheck, Sparkles } from 'lucide-react';
 
 interface GenZCartoonBannerProps {
   onTapBanner?: () => void;
@@ -10,7 +10,6 @@ interface GenZCartoonBannerProps {
 }
 
 export const GenZCartoonBanner: React.FC<GenZCartoonBannerProps> = ({ onTapBanner, notice }) => {
-  // Live ticking countdown in seconds (starts at 03:28:23 like flash promo)
   const [secondsLeft, setSecondsLeft] = useState(3 * 3600 + 28 * 60 + 23);
 
   useEffect(() => {
@@ -30,164 +29,89 @@ export const GenZCartoonBanner: React.FC<GenZCartoonBannerProps> = ({ onTapBanne
       role="button"
       tabIndex={0}
       onKeyDown={(e) => e.key === 'Enter' && onTapBanner?.()}
-      className="relative rounded-[26px] overflow-hidden cursor-pointer border border-white/[0.10] bg-gradient-to-b from-[#3A115A] via-[#2D0D46] to-[#230C33] px-3 py-5 shadow-[0_14px_40px_rgba(0,0,0,0.35)] select-none"
+      className="relative rounded-[26px] overflow-hidden cursor-pointer border border-white/[0.12] bg-gradient-to-br from-[#3C115D] via-[#2B0C43] to-[#210931] px-2.5 sm:px-4 py-4 shadow-[0_16px_42px_rgba(0,0,0,0.42)] select-none"
     >
-      {/* Subtle Comic Halftone / Radial Glow Backdrop */}
+      {/* Subtle Comic Halftone + Dual Spotlight Glow */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-65"
+        className="pointer-events-none absolute inset-0 opacity-75"
         style={{
           backgroundImage:
-            'radial-gradient(rgba(198, 255, 51, 0.14) 1px, transparent 1px), radial-gradient(circle 180px at 50% 45%, rgba(255, 77, 61, 0.2), transparent 70%)',
-          backgroundSize: '18px 18px, 100% 100%',
+            'radial-gradient(rgba(198, 255, 51, 0.14) 1px, transparent 1px), radial-gradient(circle 140px at 14% 55%, rgba(255, 77, 61, 0.24), transparent 70%), radial-gradient(circle 140px at 86% 50%, rgba(198, 255, 51, 0.14), transparent 70%)',
+          backgroundSize: '18px 18px, 100% 100%, 100% 100%',
         }}
       />
 
-      {/* Twinkling Cartoon Sparks */}
-      <motion.span
-        animate={{ scale: [0.85, 1.25, 0.85], rotate: [0, 15, 0] }}
-        transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute top-3 left-[28%] text-[#C6FF33]"
-      >
-        <Sparkles size={13} />
-      </motion.span>
-      <motion.span
-        animate={{ scale: [1.1, 0.8, 1.1], rotate: [0, -18, 0] }}
-        transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute bottom-3 right-[27%] text-[#FF4D3D]"
-      >
-        <Sparkles size={12} />
-      </motion.span>
+      {/* Top Centered Why-Us Eyebrow Strip */}
+      <div className="relative z-10 flex justify-center mb-2">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#C6FF33] text-[#230C33] font-mono text-[9px] sm:text-[10px] font-black tracking-tight shadow-lime-glow">
+          <ShieldCheck size={11} strokeWidth={2.6} />
+          <span>FAIR PRICE • ₹0 PLATFORM FEE • ~90% TO KITCHENS</span>
+        </span>
+      </div>
 
-      <div className="relative z-10 flex items-center justify-between gap-1.5">
-        {/* LEFT: Animated Cartoon Sketchy Burger */}
+      {/* Main Hero Row: Burger Sticker + Center Fair-Price Statement + Pizza Sticker */}
+      <div className="relative z-10 flex items-center justify-between gap-1">
+        {/* LEFT: Animated Custom Burger Sticker Art */}
         <motion.div
-          animate={{ y: [-4, 4, -4], rotate: [-7, 2, -7] }}
+          animate={{ y: [-4, 4, -4], rotate: [-5, 3, -5] }}
           transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-          className="w-[74px] h-[74px] sm:w-[88px] sm:h-[88px] flex-shrink-0 drop-shadow-[0_10px_14px_rgba(0,0,0,0.45)]"
+          className="w-[82px] h-[82px] sm:w-[98px] sm:h-[98px] flex-shrink-0 flex items-center justify-center drop-shadow-[0_12px_18px_rgba(0,0,0,0.5)]"
         >
-          <svg viewBox="0 0 120 120" fill="none" className="w-full h-full">
-            {/* Motion doodle lines */}
-            <path d="M12 36 L4 28 M18 22 L14 12" stroke="#C6FF33" strokeWidth="3.5" strokeLinecap="round" />
-            {/* Top Sesame Bun */}
-            <path
-              d="M22 52 C22 25, 98 25, 98 52 Z"
-              fill="#F59E0B"
-              stroke="#190726"
-              strokeWidth="4.5"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M32 39 C40 31, 60 29, 76 33"
-              stroke="#FDE68A"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-            {/* Sesame seeds */}
-            <ellipse cx="45" cy="36" rx="3" ry="1.8" transform="rotate(-18 45 36)" fill="#FFFBEB" />
-            <ellipse cx="64" cy="34" rx="3" ry="1.8" transform="rotate(14 64 34)" fill="#FFFBEB" />
-            <ellipse cx="80" cy="41" rx="2.8" ry="1.6" transform="rotate(25 80 41)" fill="#FFFBEB" />
-
-            {/* Sketchy Neon Lime Lettuce */}
-            <path
-              d="M17 55 Q27 47, 36 55 T56 55 T76 55 T96 55 Q104 55, 103 61 Q92 67, 81 61 T59 61 T37 61 T18 61 Z"
-              fill="#C6FF33"
-              stroke="#190726"
-              strokeWidth="4"
-              strokeLinejoin="round"
-            />
-
-            {/* Tomato + Cheddar Slice */}
-            <rect x="24" y="61" width="72" height="8" rx="4" fill="#FF4D3D" stroke="#190726" strokeWidth="4" />
-            <path
-              d="M20 67 H100 L92 78 L78 70 L60 81 L42 70 L28 76 Z"
-              fill="#FACC15"
-              stroke="#190726"
-              strokeWidth="4"
-              strokeLinejoin="round"
-            />
-
-            {/* Juicy Burger Patty */}
-            <rect x="19" y="72" width="82" height="14" rx="7" fill="#5C2D18" stroke="#190726" strokeWidth="4.5" />
-            {/* Bottom Bun */}
-            <path
-              d="M23 86 H97 C97 99, 86 104, 60 104 C34 104, 23 99, 23 86 Z"
-              fill="#F59E0B"
-              stroke="#190726"
-              strokeWidth="4.5"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <img
+            src="/images/banner-burger-art.png"
+            alt="Fair-priced smash burger illustration"
+            className="w-full h-full object-contain"
+          />
         </motion.div>
 
-        {/* CENTER: Bold Energetic Gen-Z Offer & Live Timer */}
-        <div className="flex-1 text-center px-1">
-          <div className="inline-block px-2 py-0.5 rounded-full bg-[#FF4D3D] text-white font-mono text-[9px] font-black tracking-wider mb-1 shadow-coral-glow">
-            ₹0 PLATFORM FEE
+        {/* CENTER: Bold Value Prop + Why Delishio Tagline + Live Flash Timer */}
+        <div className="flex-1 min-w-0 text-center px-1">
+          <div className="text-[10px] font-mono font-extrabold tracking-widest text-[#FF4D3D] uppercase">
+            NO MARKUPS • NO SURGE
           </div>
-          <h2 className="text-[26px] sm:text-[31px] font-black tracking-[-0.04em] leading-[0.95] text-[#FAF8F5] drop-shadow-[0_3px_0_#190726]">
-            SAVE ₹160
+
+          <h2 className="text-[22px] sm:text-[28px] font-black tracking-[-0.04em] leading-[0.98] text-[#FAF8F5] drop-shadow-[0_3px_0_#160521] mt-0.5">
+            PAY REAL <br className="sm:hidden" /> MENU PRICE
           </h2>
-          <p className="font-mono text-[10px] sm:text-[11px] font-extrabold tracking-wider text-[#C6FF33] mt-1">
-            EXACT DINE-IN PRICES
+
+          <p className="text-[10px] sm:text-[11px] font-semibold text-white/80 leading-tight mt-1.5 max-w-[195px] mx-auto">
+            Same as dine-in rates. Zero app loot — save up to{' '}
+            <span className="text-[#C6FF33] font-mono font-black">₹160/order</span>.
           </p>
 
-          {/* Countdown Timer Pill matching screenshot */}
-          <div className="mt-2.5 inline-flex items-center rounded-full border border-white/25 bg-[#1B072A]/85 overflow-hidden text-[10px] font-mono">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#C6FF33] text-[#230C33] font-black">
-              <Clock size={10} strokeWidth={2.8} />
-              <span>Ends In</span>
+          {/* Countdown Pill + Quick Code */}
+          <div className="mt-2.5 inline-flex items-center rounded-full border border-white/20 bg-[#180626]/90 overflow-hidden text-[9px] sm:text-[10px] font-mono">
+            <span className="inline-flex items-center gap-1 px-2 py-1 bg-[#FF4D3D] text-white font-black">
+              <Clock size={9} strokeWidth={2.8} />
+              <span>ZEROFEES</span>
             </span>
-            <span className="px-2.5 py-1 font-extrabold text-[#FAF8F5] tabular-price tracking-tight">
+            <span className="px-2 py-1 font-extrabold text-[#C6FF33] tabular-price tracking-tight">
               {hrs}:{mins}:{secs}
             </span>
           </div>
 
           {notice && (
-            <div className="mt-1.5 font-mono text-[9px] font-bold text-[#C6FF33]">
-              {notice}
-            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-1.5 inline-flex items-center gap-1 font-mono text-[9px] font-bold text-[#C6FF33]"
+            >
+              <Sparkles size={10} /> {notice}
+            </motion.div>
           )}
         </div>
 
-        {/* RIGHT: Animated Cartoon Sketchy Pizza Slice */}
+        {/* RIGHT: Animated Custom Pizza Sticker Art */}
         <motion.div
-          animate={{ y: [4, -4, 4], rotate: [8, -2, 8] }}
+          animate={{ y: [4, -4, 4], rotate: [6, -3, 6] }}
           transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
-          className="w-[74px] h-[74px] sm:w-[88px] sm:h-[88px] flex-shrink-0 drop-shadow-[0_10px_14px_rgba(0,0,0,0.45)]"
+          className="w-[82px] h-[82px] sm:w-[98px] sm:h-[98px] flex-shrink-0 flex items-center justify-center drop-shadow-[0_12px_18px_rgba(0,0,0,0.5)]"
         >
-          <svg viewBox="0 0 120 120" fill="none" className="w-full h-full">
-            {/* Motion doodle lines */}
-            <path d="M104 34 L113 26 M109 50 L117 48" stroke="#FF4D3D" strokeWidth="3.5" strokeLinecap="round" />
-            {/* Pizza Crust */}
-            <path
-              d="M24 38 C45 18, 86 24, 102 48 C106 54, 98 62, 92 56 C78 39, 48 34, 31 48 C25 52, 18 44, 24 38 Z"
-              fill="#F59E0B"
-              stroke="#190726"
-              strokeWidth="4.5"
-              strokeLinejoin="round"
-            />
-            {/* Cheesy Triangle Body */}
-            <path
-              d="M31 47 C49 36, 78 41, 92 55 L40 105 Z"
-              fill="#FACC15"
-              stroke="#190726"
-              strokeWidth="4.5"
-              strokeLinejoin="round"
-            />
-            {/* Stretchy Cheese Drip */}
-            <path
-              d="M57 88 C62 96, 56 105, 51 94 Z"
-              fill="#FACC15"
-              stroke="#190726"
-              strokeWidth="3.5"
-            />
-            {/* Electric Coral Pepperonis */}
-            <circle cx="53" cy="56" r="8" fill="#FF4D3D" stroke="#190726" strokeWidth="3.5" />
-            <circle cx="74" cy="60" r="7" fill="#FF4D3D" stroke="#190726" strokeWidth="3.5" />
-            <circle cx="52" cy="79" r="6.5" fill="#FF4D3D" stroke="#190726" strokeWidth="3.5" />
-            {/* Sketchy basil leaf */}
-            <ellipse cx="64" cy="70" rx="5" ry="2.8" transform="rotate(-30 64 70)" fill="#C6FF33" stroke="#190726" strokeWidth="2.5" />
-          </svg>
+          <img
+            src="/images/banner-pizza-art.png"
+            alt="Fair-priced cheesy pizza slice illustration"
+            className="w-full h-full object-contain"
+          />
         </motion.div>
       </div>
     </div>
