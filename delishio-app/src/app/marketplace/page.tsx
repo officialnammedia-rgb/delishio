@@ -24,7 +24,6 @@ import {
   Store,
   Sparkles,
   Check,
-  ArrowUpRight,
   Star,
   X,
   Award,
@@ -40,6 +39,7 @@ import {
 import { useDelishio, ActiveTab, DeliveryFilterMode } from '@/context/DelishioContext';
 import { DelishioWordmark } from '@/components/DelishioWordmark';
 import { GenZCartoonBanner } from '@/components/GenZCartoonBanner';
+import { ProfileScreen } from '@/components/ProfileScreen';
 
 const HOME_CATEGORIES: { id: HomeCategoryTab; label: string; icon: LucideIcon }[] = [
   { id: 'All', label: 'All', icon: LayoutGrid },
@@ -356,7 +356,8 @@ export default function MarketplaceScreen() {
       </AnimatePresence>
 
       <div className="w-full max-w-md md:max-w-xl mx-auto px-4 pt-3">
-        {/* 1. COMPACT TOP BAR + SEARCH WITH MIC & VEG TOGGLE */}
+        {/* 1. COMPACT TOP BAR + SEARCH WITH MIC & VEG TOGGLE (Hidden on full-bleed Profile tab) */}
+        {activeTab !== 'profile' && (
         <header className="sticky top-0 z-30 -mx-4 px-4 pt-1 pb-2.5 bg-[#230C33]/94 backdrop-blur-xl border-b border-white/[0.06] space-y-2.5">
           {/* Row 1: Wordmark + Location + 10-12% Partner */}
           <div className="flex items-center justify-between gap-2">
@@ -505,6 +506,7 @@ export default function MarketplaceScreen() {
             </button>
           </div>
         </header>
+        )}
 
         <AnimatePresence mode="wait">
           {(activeTab === 'home' || activeTab === 'search') && (
@@ -908,44 +910,8 @@ export default function MarketplaceScreen() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="pt-4 space-y-3"
             >
-              <div className="rounded-[22px] bg-[#2F1342] border border-white/[0.08] p-5 flex items-center gap-4">
-                <img
-                  src="/images/delishio-icon-plum-lime.png"
-                  alt="delishio pass"
-                  className="w-14 h-14 rounded-2xl"
-                />
-                <div>
-                  <div className="text-[10px] font-mono uppercase text-[#C6FF33] font-bold">
-                    Founding Diner • ₹0 Fee Club
-                  </div>
-                  <h2 className="text-lg font-extrabold tracking-tight">{location}</h2>
-                  <div className="text-xs font-mono text-white/65 mt-0.5">
-                    Lifetime Saved: ₹{totalOrdersSavings}
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-[22px] bg-[#2F1342] border border-white/[0.08] p-5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-1 rounded-full bg-[#C6FF33] text-[#230C33] font-mono text-[10px] font-black shadow-lime-glow">
-                    FOR RESTAURANTS
-                  </span>
-                  <span className="font-mono text-xs font-bold text-[#C6FF33]">KEEP ~90%</span>
-                </div>
-                <h3 className="text-lg font-extrabold tracking-tight">
-                  Flat 10–12% partner rate.
-                </h3>
-                <button
-                  type="button"
-                  onClick={openPartnerModal}
-                  className="w-full py-3 rounded-full bg-[#FF4D3D] text-white font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-coral-glow active:scale-95 transition-transform"
-                >
-                  <span>Check Savings &amp; Join</span>
-                  <ArrowUpRight size={14} />
-                </button>
-              </div>
+              <ProfileScreen />
             </motion.main>
           )}
         </AnimatePresence>
@@ -956,7 +922,7 @@ export default function MarketplaceScreen() {
         <div className="max-w-md mx-auto space-y-2 pointer-events-auto">
           {/* Sleek Dark Aubergine Frosted Mini-Cart Pill matching screenshot architecture */}
           <AnimatePresence>
-            {cartCount > 0 && primaryCartItem && (
+            {cartCount > 0 && primaryCartItem && activeTab !== 'profile' && (
               <motion.div
                 initial={{ y: 16, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
