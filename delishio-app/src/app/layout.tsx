@@ -4,6 +4,7 @@ import { DelishioProvider } from '@/context/DelishioContext';
 import { ReceiptDrawer } from '@/components/ReceiptDrawer';
 import { PartnerB2BModal } from '@/components/PartnerB2BModal';
 import { PwaRegister } from '@/components/PwaRegister';
+import { RouteTransitionLoader } from '@/components/RouteTransitionLoader';
 
 export const metadata: Metadata = {
   title: 'delishio — Fair Food Delivery',
@@ -42,6 +43,7 @@ export default function RootLayout({
       <body className="min-h-[100dvh] bg-[#230C33] text-[#FAF8F5] font-sans antialiased selection:bg-[#FF4D3D] selection:text-white">
         <DelishioProvider>
           <PwaRegister />
+          <RouteTransitionLoader />
           {children}
           <ReceiptDrawer />
           <PartnerB2BModal />

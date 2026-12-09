@@ -16,6 +16,7 @@ export default function WelcomeScreen() {
   }, [router]);
 
   const enterMarketplace = () => {
+    window.dispatchEvent(new CustomEvent('delishio:navigate', { detail: '/marketplace' }));
     router.push('/marketplace');
   };
 
