@@ -261,8 +261,100 @@ export default function MarketplaceScreen() {
   const totalOrdersSavings = orders.reduce((sum, ord) => sum + ord.savedVsLegacy, 0);
   const primaryCartItem = cart[0]?.dish;
 
+  const showStickyFilterHeader =
+    scrolledPastBestsellers && activeTab === 'home' && !searchQuery.trim();
+
   return (
     <div className="min-h-[100dvh] bg-[#230C33] text-[#FAF8F5] pb-40">
+      {/* FIXED STICKY FILTER HEADER (Shown ONLY when scrolled past Bestsellers into All Kitchens — no logo or search bar) */}
+      <AnimatePresence>
+        {showStickyFilterHeader && (
+          <motion.div
+            initial={{ y: -28, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -28, opacity: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="fixed top-0 left-0 right-0 z-40 bg-[#230C33]/96 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_10px_28px_rgba(0,0,0,0.45)] pt-[max(0.5rem,env(safe-area-inset-top))]"
+          >
+            <div className="w-full max-w-md md:max-w-xl mx-auto px-4 pb-2">
+              {/* Row 1: Clean Underline Tabs */}
+              <div className="flex items-center gap-4 overflow-x-auto no-scrollbar border-b border-white/[0.06]">
+                {HOME_CATEGORIES.slice(0, 6).map((cat) => {
+                  const active = activeCategory === cat.id;
+                  return (
+                    <button
+                      key={`sticky-${cat.id}`}
+                      type="button"
+                      onClick={() => handleCategorySelect(cat.id)}
+                      className={`relative pb-2 text-xs font-extrabold whitespace-nowrap transition-colors ${
+                        active ? 'text-[#FF4D3D]' : 'text-white/55 hover:text-white/85'
+                      }`}
+                    >
+                      {cat.label}
+                      {active && (
+                        <motion.span
+                          layoutId="stickyCategoryUnderline"
+                          className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-[#FF4D3D]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Row 2: Circular Dish Plate Icons */}
+              <div className="flex items-center justify-between gap-2.5 overflow-x-auto no-scrollbar pt-2.5 pb-0.5">
+                {STICKY_FOOD_PLATES.map((item) => {
+                  const active = activeCategory === item.id;
+                  return (
+                    <button
+                      key={`plate-${item.id}`}
+                      type="button"
+                      onClick={() => handleCategorySelect(active ? 'All' : item.id)}
+                      className="flex flex-col items-center gap-1 flex-shrink-0 group"
+                    >
+                      {item.image ? (
+                        <div
+                          className={`w-12 h-12 rounded-full p-0.5 border transition-all ${
+                            active
+                              ? 'border-[#C6FF33] bg-[#C6FF33]/20 scale-105 shadow-lime-glow'
+                              : 'border-white/15 bg-[#2F1342] group-hover:border-white/35'
+                          }`}
+                        >
+                          <img
+                            src={item.image}
+                            alt={item.label}
+                            className="w-full h-full rounded-full object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <div
+                          className={`w-12 h-12 rounded-2xl flex flex-col items-center justify-center border font-mono leading-none transition-all ${
+                            active
+                              ? 'bg-[#C6FF33] text-[#230C33] border-[#C6FF33] shadow-lime-glow scale-105'
+                              : 'bg-gradient-to-br from-[#FF4D3D] to-[#9E2118] text-white border-white/15'
+                          }`}
+                        >
+                          <span className="text-[8px] font-bold uppercase opacity-90">under</span>
+                          <span className="text-[11px] font-black mt-0.5">₹199</span>
+                        </div>
+                      )}
+                      <span
+                        className={`text-[10px] font-bold whitespace-nowrap ${
+                          active ? 'text-[#C6FF33]' : 'text-white/75'
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="w-full max-w-md md:max-w-xl mx-auto px-4 pt-3">
         {/* 1. COMPACT TOP BAR + SEARCH WITH MIC & VEG TOGGLE */}
         <header className="sticky top-0 z-30 -mx-4 px-4 pt-1 pb-2.5 bg-[#230C33]/94 backdrop-blur-xl border-b border-white/[0.06] space-y-2.5">
@@ -412,97 +504,6 @@ export default function MarketplaceScreen() {
               </div>
             </button>
           </div>
-
-          {/* Sticky Docked Filter Header when scrolled past Bestsellers into All Kitchens */}
-          <AnimatePresence>
-            {scrolledPastBestsellers && activeTab === 'home' && !searchQuery.trim() && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.2 }}
-                className="overflow-hidden border-t border-white/[0.06] pt-2 -mx-4 px-4"
-              >
-                {/* Row 1: Compact Text Underline Tabs */}
-                <div className="flex items-center gap-4 overflow-x-auto no-scrollbar border-b border-white/[0.06]">
-                  {HOME_CATEGORIES.slice(0, 6).map((cat) => {
-                    const active = activeCategory === cat.id;
-                    return (
-                      <button
-                        key={`sticky-${cat.id}`}
-                        type="button"
-                        onClick={() => handleCategorySelect(cat.id)}
-                        className={`relative pb-2 text-xs font-extrabold whitespace-nowrap transition-colors ${
-                          active ? 'text-[#FF4D3D]' : 'text-white/55 hover:text-white/85'
-                        }`}
-                      >
-                        {cat.label}
-                        {active && (
-                          <motion.span
-                            layoutId="stickyCategoryUnderline"
-                            className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-[#FF4D3D]"
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Row 2: Circular Dish Plate Icons */}
-                <div className="flex items-center justify-between gap-2.5 overflow-x-auto no-scrollbar pt-2.5 pb-1">
-                  {STICKY_FOOD_PLATES.map((item) => {
-                    const active = activeCategory === item.id;
-                    return (
-                      <button
-                        key={`plate-${item.id}`}
-                        type="button"
-                        onClick={() =>
-                          handleCategorySelect(active ? 'All' : item.id)
-                        }
-                        className="flex flex-col items-center gap-1 flex-shrink-0 group"
-                      >
-                        {item.image ? (
-                          <div
-                            className={`w-12 h-12 rounded-full p-0.5 border transition-all ${
-                              active
-                                ? 'border-[#C6FF33] bg-[#C6FF33]/20 scale-105 shadow-lime-glow'
-                                : 'border-white/15 bg-[#2F1342] group-hover:border-white/35'
-                            }`}
-                          >
-                            <img
-                              src={item.image}
-                              alt={item.label}
-                              className="w-full h-full rounded-full object-cover"
-                            />
-                          </div>
-                        ) : (
-                          <div
-                            className={`w-12 h-12 rounded-2xl flex flex-col items-center justify-center border font-mono leading-none transition-all ${
-                              active
-                                ? 'bg-[#C6FF33] text-[#230C33] border-[#C6FF33] shadow-lime-glow scale-105'
-                                : 'bg-gradient-to-br from-[#FF4D3D] to-[#9E2118] text-white border-white/15'
-                            }`}
-                          >
-                            <span className="text-[8px] font-bold uppercase opacity-90">
-                              under
-                            </span>
-                            <span className="text-[11px] font-black mt-0.5">₹199</span>
-                          </div>
-                        )}
-                        <span
-                          className={`text-[10px] font-bold whitespace-nowrap ${
-                            active ? 'text-[#C6FF33]' : 'text-white/75'
-                          }`}
-                        >
-                          {item.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </header>
 
         <AnimatePresence mode="wait">
