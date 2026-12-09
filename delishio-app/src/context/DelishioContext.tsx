@@ -5,8 +5,8 @@ import {
   COUPON_OFFERS,
   CouponOffer,
   DishItem,
-  FoodCategory,
   HERO_FEATURED_DISH,
+  HomeCategoryTab,
 } from '@/data/marketplaceData';
 
 export interface CartEntry {
@@ -32,14 +32,21 @@ export interface PlacedOrder {
 
 export type ActiveTab = 'home' | 'search' | 'orders' | 'profile';
 export type PaymentMethod = 'upi' | 'card' | 'cod';
+export type DeliveryFilterMode = 'min100' | 'fast';
 
 interface DelishioContextValue {
   location: string;
   setLocation: (loc: string) => void;
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
-  activeCategory: FoodCategory | 'All';
-  setActiveCategory: (cat: FoodCategory | 'All') => void;
+  activeCategory: HomeCategoryTab;
+  setActiveCategory: (cat: HomeCategoryTab) => void;
+  vegOnly: boolean;
+  toggleVegOnly: () => void;
+  deliveryFilter: DeliveryFilterMode;
+  setDeliveryFilter: (mode: DeliveryFilterMode) => void;
+  favorites: string[];
+  toggleFavorite: (id: string) => void;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
   drawerDish: DishItem | null;
@@ -75,8 +82,18 @@ const DelishioContext = createContext<DelishioContextValue | null>(null);
 export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [location, setLocation] = useState('Hauz Khas, New Delhi');
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
-  const [activeCategory, setActiveCategory] = useState<FoodCategory | 'All'>('All');
+  const [activeCategory, setActiveCategory] = useState<HomeCategoryTab>('All');
+  const [vegOnly, setVegOnly] = useState(false);
+  const [deliveryFilter, setDeliveryFilter] = useState<DeliveryFilterMode>('min100');
+  const [favorites, setFavorites] = useState<string[]>(['smash-co']);
   const [searchQuery, setSearchQuery] = useState('');
+
+  const toggleVegOnly = () => setVegOnly((prev) => !prev);
+  const toggleFavorite = (id: string) => {
+    setFavorites((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
   const [drawerDish, setDrawerDish] = useState<DishItem | null>(null);
   const [partnerOpen, setPartnerOpen] = useState(false);
 
@@ -248,6 +265,12 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setActiveTab,
         activeCategory,
         setActiveCategory,
+        vegOnly,
+        toggleVegOnly,
+        deliveryFilter,
+        setDeliveryFilter,
+        favorites,
+        toggleFavorite,
         searchQuery,
         setSearchQuery,
         drawerDish,

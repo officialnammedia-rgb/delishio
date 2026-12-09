@@ -6,6 +6,14 @@ export type FoodCategory =
   | 'Late Night'
   | 'Desserts';
 
+export type HomeCategoryTab =
+  | 'All'
+  | 'Under ₹199'
+  | 'Offers'
+  | 'Gourmet'
+  | 'Fast 15m'
+  | FoodCategory;
+
 export interface AddonOption {
   id: string;
   label: string;
@@ -39,29 +47,18 @@ export interface RestaurantInfo {
   rating: string;
   reviewsCount: string;
   eta: string;
+  etaMinutes: number;
   startingPrice: number;
+  maxSavingsAmount: number; // Total fees + coupon savings potential in INR
+  promoHeadline: string;
+  promoSub: string;
+  isAd?: boolean;
+  hasVegOptions: boolean;
+  isGourmet?: boolean;
   maxSavingsBadge: string;
   heroImage: string;
   categories: FoodCategory[];
   highlightTag: string;
-}
-
-export interface CategoryPill {
-  id: FoodCategory | 'All';
-  label: string;
-  image: string;
-}
-
-export interface HeroFeatureBanner {
-  id: string;
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-  badgeText: string;
-  couponCode?: string;
-  actionLabel: string;
-  theme: 'lime' | 'coral' | 'plum';
-  filterCategory?: FoodCategory;
 }
 
 export interface CouponOffer {
@@ -79,40 +76,6 @@ export const DELHI_LOCATIONS = [
   { id: 'Rajouri Garden, West Delhi', zone: 'Founding Hub', eta: '15-22 mins' },
   { id: 'Khan Market, New Delhi', zone: 'Express Drop', eta: '20-26 mins' },
   { id: 'Saket, South Delhi', zone: 'Late Night Zone', eta: '22-28 mins' },
-];
-
-export const FEATURE_HERO_BANNERS: HeroFeatureBanner[] = [
-  {
-    id: 'zero-fee-truth',
-    eyebrow: 'DELISHIO PROMISE • LIVE',
-    title: '₹0 Platform Fee. Exact Menu Price.',
-    subtitle: 'Dine-in prices locked — no 25% inflated menus or rain surge.',
-    badgeText: 'SAVE UP TO 32%',
-    couponCode: 'ZEROFEES',
-    actionLabel: 'Apply ZEROFEES',
-    theme: 'lime',
-  },
-  {
-    id: 'boost-50',
-    eyebrow: 'WELCOME PERK • EXTRA ₹50 OFF',
-    title: 'Flat ₹50 Off Above ₹249',
-    subtitle: 'Stack extra ₹50 off on top of ₹0 packaging & ₹0 platform fees.',
-    badgeText: 'CODE: DELISHIO50',
-    couponCode: 'DELISHIO50',
-    actionLabel: 'Claim ₹50 Off',
-    theme: 'coral',
-  },
-  {
-    id: 'late-night-lock',
-    eyebrow: 'NO PEAK SURGE • TILL 3 AM',
-    title: '20% Off Late-Night Kitchens',
-    subtitle: 'Zero surge pricing even at 2 AM across South & West Delhi.',
-    badgeText: 'CODE: LATE30',
-    couponCode: 'LATE30',
-    actionLabel: 'Browse Late Night',
-    theme: 'plum',
-    filterCategory: 'Late Night',
-  },
 ];
 
 export const COUPON_OFFERS: CouponOffer[] = [
@@ -151,16 +114,6 @@ export const COUPON_OFFERS: CouponOffer[] = [
   },
 ];
 
-export const CATEGORY_PILLS: CategoryPill[] = [
-  { id: 'All', label: 'All Picks', image: '/images/hero-poster.webp' },
-  { id: 'Burgers', label: 'Burgers', image: '/images/smash-burger-hero.jpg' },
-  { id: 'Biryani & Bowls', label: 'Biryani & Bowls', image: '/images/biryani-thumb.webp' },
-  { id: 'Bakes & Melts', label: 'Bakes & Melts', image: '/images/buns-bakes.jpg' },
-  { id: 'Fries & Tacos', label: 'Fries & Tacos', image: '/images/tandoori-bowl.jpg' },
-  { id: 'Late Night', label: 'Late Night', image: '/images/late-night-bites.jpg' },
-  { id: 'Desserts', label: 'Desserts', image: '/images/cocoa-dessert.jpg' },
-];
-
 export const RESTAURANTS: RestaurantInfo[] = [
   {
     id: 'smash-co',
@@ -171,7 +124,14 @@ export const RESTAURANTS: RestaurantInfo[] = [
     rating: '4.8',
     reviewsCount: '1.2k',
     eta: '18 mins',
+    etaMinutes: 18,
     startingPrice: 149,
+    maxSavingsAmount: 118,
+    promoHeadline: 'ITEMS AT ₹149',
+    promoSub: 'SAVE ₹118 WITH FEE+OFF',
+    isAd: true,
+    hasVegOptions: true,
+    isGourmet: true,
     maxSavingsBadge: '₹0 FEE • DIRECT',
     heroImage: '/images/smash-burger-hero.jpg',
     categories: ['Burgers', 'Fries & Tacos', 'Late Night'],
@@ -186,7 +146,13 @@ export const RESTAURANTS: RestaurantInfo[] = [
     rating: '4.8',
     reviewsCount: '840',
     eta: '16 mins',
+    etaMinutes: 16,
     startingPrice: 139,
+    maxSavingsAmount: 126,
+    promoHeadline: 'SAVE ₹126',
+    promoSub: 'ZERO MARKUP + COUPON',
+    hasVegOptions: true,
+    isGourmet: true,
     maxSavingsBadge: 'FRESH BAKED',
     heroImage: '/images/buns-bakes.jpg',
     categories: ['Bakes & Melts', 'Burgers'],
@@ -201,7 +167,13 @@ export const RESTAURANTS: RestaurantInfo[] = [
     rating: '4.6',
     reviewsCount: '960',
     eta: '20 mins',
+    etaMinutes: 20,
     startingPrice: 149,
+    maxSavingsAmount: 112,
+    promoHeadline: 'FLAT ₹112 OFF',
+    promoSub: 'VS LEGACY APPS',
+    isAd: true,
+    hasVegOptions: true,
     maxSavingsBadge: 'BEST VALUE',
     heroImage: '/images/bombay-burger.jpg',
     categories: ['Burgers', 'Fries & Tacos'],
@@ -216,7 +188,13 @@ export const RESTAURANTS: RestaurantInfo[] = [
     rating: '4.9',
     reviewsCount: '2.1k',
     eta: '24 mins',
+    etaMinutes: 24,
     startingPrice: 229,
+    maxSavingsAmount: 148,
+    promoHeadline: 'UP TO ₹148 OFF',
+    promoSub: 'CHEF DUM BIRYANI',
+    hasVegOptions: true,
+    isGourmet: true,
     maxSavingsBadge: 'CHEF SIGNATURE',
     heroImage: '/images/biryani-thumb.webp',
     categories: ['Biryani & Bowls'],
@@ -225,13 +203,19 @@ export const RESTAURANTS: RestaurantInfo[] = [
   {
     id: 'midnight-skillet',
     name: 'Midnight Skillet',
-    cuisine: 'Tandoori Tacos • Bowlskillet • Till 3 AM',
+    cuisine: 'Tandoori Tacos • Rice Bowls • Till 3 AM',
     area: 'Hauz Khas',
     distance: '1.2 km',
     rating: '4.9',
     reviewsCount: '690',
     eta: '15 mins',
+    etaMinutes: 15,
     startingPrice: 149,
+    maxSavingsAmount: 128,
+    promoHeadline: 'FAST 15 MIN',
+    promoSub: 'SAVE ₹128 • NO SURGE',
+    isAd: true,
+    hasVegOptions: true,
     maxSavingsBadge: 'NO 2AM SURGE',
     heroImage: '/images/tandoori-bowl.jpg',
     categories: ['Fries & Tacos', 'Biryani & Bowls', 'Late Night'],
@@ -245,8 +229,14 @@ export const RESTAURANTS: RestaurantInfo[] = [
     distance: '2.3 km',
     rating: '4.8',
     reviewsCount: '540',
-    eta: '20 mins',
+    eta: '17 mins',
+    etaMinutes: 17,
     startingPrice: 129,
+    maxSavingsAmount: 94,
+    promoHeadline: 'ITEMS AT ₹129',
+    promoSub: '100% VEG CRAFT CAFE',
+    hasVegOptions: true,
+    isGourmet: true,
     maxSavingsBadge: 'PURE CRAFT',
     heroImage: '/images/cocoa-dessert.jpg',
     categories: ['Desserts', 'Late Night'],
@@ -290,6 +280,7 @@ export const MARKETPLACE_MENU: DishItem[] = [
     category: 'Burgers',
     menuGroup: 'Signatures',
     isVeg: true,
+    bestseller: true,
     description:
       'Crushed peri-peri paneer steak seared on cast iron with smoky chipotle aioli and butter-toasted brioche.',
     addons: [
@@ -312,9 +303,7 @@ export const MARKETPLACE_MENU: DishItem[] = [
     isVeg: true,
     description:
       'Crisp skin-on fries topped with house diner sauce, caramelized sweet onions, and melted aged cheddar.',
-    addons: [
-      { id: 'cheese-pour', label: 'Warm Jalapeno Cheese Pour', price: 35 },
-    ],
+    addons: [{ id: 'cheese-pour', label: 'Warm Jalapeno Cheese Pour', price: 35 }],
   },
 
   // 2. Buns & Bakes
@@ -406,6 +395,7 @@ export const MARKETPLACE_MENU: DishItem[] = [
     category: 'Burgers',
     menuGroup: 'Signatures',
     isVeg: true,
+    bestseller: true,
     description:
       'Char-grilled herb patty layered with roasted peanut green thecha, sharp cheddar, and pickled onions.',
     addons: [{ id: 'extra-thecha', label: 'Smoky Thecha Dip', price: 20 }],
@@ -461,6 +451,7 @@ export const MARKETPLACE_MENU: DishItem[] = [
     category: 'Biryani & Bowls',
     menuGroup: 'Signatures',
     isVeg: true,
+    bestseller: true,
     description:
       'Char-grilled paneer cubes baked under aged saffron basmati rice, rose water, and roasted cashews.',
     addons: [{ id: 'extra-raita', label: 'Smoked Garlic Burani Raita', price: 30 }],
@@ -489,7 +480,7 @@ export const MARKETPLACE_MENU: DishItem[] = [
     restaurant: 'Midnight Skillet',
     name: 'Smoky Tandoori Smash Tacos',
     rating: '4.9',
-    prepTime: '17 mins',
+    prepTime: '15 mins',
     price: 229,
     legacyExtra: 78,
     image: '/images/tandoori-bowl.jpg',
@@ -516,6 +507,7 @@ export const MARKETPLACE_MENU: DishItem[] = [
     category: 'Late Night',
     menuGroup: 'Combos & Sides',
     isVeg: true,
+    bestseller: true,
     description:
       'Shoestring fries tossed in rosemary sea salt, aged parmesan snow, and smoky chipotle crema. Zero 2 AM surge.',
     addons: [{ id: 'cheese-sauce', label: 'Warm Cheddar Pour', price: 35 }],
@@ -526,12 +518,13 @@ export const MARKETPLACE_MENU: DishItem[] = [
     restaurant: 'Midnight Skillet',
     name: 'Fiery Peri-Peri Skillet Bowl',
     rating: '4.8',
-    prepTime: '18 mins',
+    prepTime: '16 mins',
     price: 249,
     legacyExtra: 80,
     image: '/images/tandoori-bowl.jpg',
     category: 'Late Night',
     menuGroup: 'Signatures',
+    isVeg: true,
     description:
       'Charred Mexican-tandoori rice bowl topped with blistered corn, smoky beans, avocado crema, and crisp tortilla strips.',
     addons: [{ id: 'double-avocado', label: 'Extra Avocado Crema', price: 45 }],
@@ -544,7 +537,7 @@ export const MARKETPLACE_MENU: DishItem[] = [
     restaurant: 'Cocoa & Crumb',
     name: '70% Belgian Brownie & Gelato',
     rating: '4.9',
-    prepTime: '18 mins',
+    prepTime: '17 mins',
     price: 179,
     legacyExtra: 64,
     image: '/images/cocoa-dessert.jpg',
@@ -595,4 +588,3 @@ export const MARKETPLACE_MENU: DishItem[] = [
 ];
 
 export const HERO_FEATURED_DISH: DishItem = MARKETPLACE_MENU[0];
-export const STACKED_PARTNERS: DishItem[] = [MARKETPLACE_MENU[3], MARKETPLACE_MENU[6]];
