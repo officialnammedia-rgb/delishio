@@ -28,7 +28,6 @@ import {
   Star,
   X,
   Award,
-  ShieldCheck,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -678,13 +677,6 @@ export default function MarketplaceScreen() {
                               <p className="text-[11px] text-white/45 truncate mt-0.5">
                                 {rest.area} • {rest.distance}
                               </p>
-
-                              <div className="mt-2.5">
-                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FF4D3D]/15 border border-[#FF4D3D]/30 text-[#FF4D3D] font-mono text-[10px] font-black tracking-tight">
-                                  <ShieldCheck size={11} />
-                                  <span>₹0 PLATFORM FEE</span>
-                                </span>
-                              </div>
                             </Link>
                           </div>
                         );
