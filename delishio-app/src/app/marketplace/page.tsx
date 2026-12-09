@@ -75,14 +75,12 @@ export default function MarketplaceScreen() {
     cartTotal,
     cartCount,
     totalSaved,
-    applyCoupon,
     orders,
   } = useDelishio();
 
   const [locationMenuOpen, setLocationMenuOpen] = useState(false);
   const [filterBlurPulse, setFilterBlurPulse] = useState(false);
   const [listeningMic, setListeningMic] = useState(false);
-  const [bannerNotice, setBannerNotice] = useState<string | null>(null);
 
   const triggerSmoothBlur = () => {
     setFilterBlurPulse(true);
@@ -150,13 +148,7 @@ export default function MarketplaceScreen() {
     }, 650);
   };
 
-  const handleBannerTap = () => {
-    const res = applyCoupon('ZEROFEES');
-    setBannerNotice(res.message);
-    setTimeout(() => setBannerNotice(null), 2400);
-  };
-
-  // Filtered + Sorted Restaurants for both Bestsellers+Ads Scroller & Square Grid
+  // Filtered + Sorted Restaurants for Bestsellers+Ads Scroller & Horizontal Kitchens List
   const filteredRestaurants = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
@@ -442,7 +434,7 @@ export default function MarketplaceScreen() {
                   </section>
 
                   {/* 3. ANIMATED CARTOONISH GEN-Z HERO BANNER */}
-                  <GenZCartoonBanner onTapBanner={handleBannerTap} notice={bannerNotice} />
+                  <GenZCartoonBanner />
                 </>
               )}
 
@@ -580,7 +572,7 @@ export default function MarketplaceScreen() {
                   </section>
                 )}
 
-                {/* 6. CALM 2-COLUMN SQUARE KITCHENS GRID */}
+                {/* 6. HORIZONTAL KITCHENS LIST (Crisp Square Photo Left + Nice Details Right) */}
                 <section aria-label="Kitchens near you" className="space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-extrabold tracking-tight text-[#FAF8F5]">
@@ -607,36 +599,53 @@ export default function MarketplaceScreen() {
                       </button>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-2 gap-3.5">
+                    <div className="space-y-3">
                       {filteredRestaurants.map((rest) => (
                         <Link
                           key={rest.id}
                           href={`/restaurant/${rest.id}`}
-                          className="relative aspect-square rounded-[24px] bg-[#2F1342] border border-white/[0.08] hover:border-white/25 overflow-hidden group flex flex-col justify-between p-3.5 transition-colors"
+                          className="rounded-[22px] bg-[#2F1342] border border-white/[0.08] hover:border-white/25 p-3 flex items-center gap-3.5 group transition-colors"
                         >
-                          <img
-                            src={rest.heroImage}
-                            alt={rest.name}
-                            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#160521] via-[#160521]/30 to-transparent" />
-
-                          <div className="relative z-10 flex items-center justify-between">
-                            <span className="px-2 py-0.5 rounded-full bg-[#C6FF33] text-[#230C33] font-mono text-[9px] font-black">
-                              Save ₹{rest.maxSavingsAmount}
-                            </span>
-                            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#230C33]/85 backdrop-blur-md font-mono text-[10px] font-extrabold text-[#C6FF33]">
-                              {rest.rating} <Star size={9} className="fill-[#C6FF33]" />
+                          {/* Square Kitchen Visual on Left */}
+                          <div className="relative w-24 h-24 rounded-2xl overflow-hidden flex-shrink-0">
+                            <img
+                              src={rest.heroImage}
+                              alt={rest.name}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
+                            <span className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-[#230C33]/85 backdrop-blur-md font-mono text-[9px] font-black text-[#C6FF33]">
+                              ₹0 FEE
                             </span>
                           </div>
 
-                          <div className="relative z-10">
-                            <h4 className="text-sm font-extrabold text-[#FAF8F5] leading-tight truncate">
-                              {rest.name}
-                            </h4>
-                            <p className="font-mono text-[10px] text-white/75 mt-0.5 truncate">
-                              {rest.eta} • ₹{rest.startingPrice}+
-                            </p>
+                          {/* Nicely Aligned Heading & Details on Right */}
+                          <div className="flex-1 min-w-0 py-0.5 flex flex-col justify-between">
+                            <div>
+                              <div className="flex items-center justify-between gap-2">
+                                <h4 className="text-[15px] font-extrabold text-[#FAF8F5] tracking-tight truncate">
+                                  {rest.name}
+                                </h4>
+                                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#230C33] font-mono text-[10px] font-extrabold text-[#C6FF33] flex-shrink-0">
+                                  {rest.rating} <Star size={9} className="fill-[#C6FF33]" />
+                                </span>
+                              </div>
+
+                              <p className="text-xs text-white/65 truncate mt-0.5">
+                                {rest.cuisine}
+                              </p>
+                              <p className="font-mono text-[10px] text-white/45 truncate mt-0.5">
+                                {rest.area} • {rest.distance}
+                              </p>
+                            </div>
+
+                            <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2">
+                              <span className="font-mono text-[11px] font-bold text-white/85">
+                                {rest.eta} • ₹{rest.startingPrice}+
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full bg-[#C6FF33] text-[#230C33] font-mono text-[9px] font-black">
+                                Save ₹{rest.maxSavingsAmount}
+                              </span>
+                            </div>
                           </div>
                         </Link>
                       ))}
