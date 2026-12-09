@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -51,6 +51,15 @@ const HOME_CATEGORIES: { id: HomeCategoryTab; label: string; icon: LucideIcon }[
   { id: 'Desserts', label: 'Desserts', icon: Cookie },
 ];
 
+const STICKY_FOOD_PLATES: { id: HomeCategoryTab; label: string; image?: string }[] = [
+  { id: 'Under ₹199', label: 'Meals' },
+  { id: 'Burgers', label: 'Burger', image: '/images/smash-burger-hero.jpg' },
+  { id: 'Biryani & Bowls', label: 'Biryani', image: '/images/biryani-thumb.webp' },
+  { id: 'Bakes & Melts', label: 'Melts', image: '/images/buns-bakes.jpg' },
+  { id: 'Fries & Tacos', label: 'Tacos', image: '/images/tandoori-bowl.jpg' },
+  { id: 'Desserts', label: 'Dessert', image: '/images/cocoa-dessert.jpg' },
+];
+
 export default function MarketplaceScreen() {
   const router = useRouter();
   const {
@@ -82,6 +91,25 @@ export default function MarketplaceScreen() {
   const [locationMenuOpen, setLocationMenuOpen] = useState(false);
   const [filterBlurPulse, setFilterBlurPulse] = useState(false);
   const [listeningMic, setListeningMic] = useState(false);
+  const [scrolledPastBestsellers, setScrolledPastBestsellers] = useState(false);
+  const bestsellerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (!bestsellerRef.current) {
+        setScrolledPastBestsellers(false);
+        return;
+      }
+      const bottom = bestsellerRef.current.getBoundingClientRect().bottom;
+      setScrolledPastBestsellers((prev) => {
+        if (!prev && bottom <= 132) return true;
+        if (prev && bottom > 148) return false;
+        return prev;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const triggerSmoothBlur = () => {
     setFilterBlurPulse(true);
@@ -384,6 +412,97 @@ export default function MarketplaceScreen() {
               </div>
             </button>
           </div>
+
+          {/* Sticky Docked Filter Header when scrolled past Bestsellers into All Kitchens */}
+          <AnimatePresence>
+            {scrolledPastBestsellers && activeTab === 'home' && !searchQuery.trim() && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden border-t border-white/[0.06] pt-2 -mx-4 px-4"
+              >
+                {/* Row 1: Compact Text Underline Tabs */}
+                <div className="flex items-center gap-4 overflow-x-auto no-scrollbar border-b border-white/[0.06]">
+                  {HOME_CATEGORIES.slice(0, 6).map((cat) => {
+                    const active = activeCategory === cat.id;
+                    return (
+                      <button
+                        key={`sticky-${cat.id}`}
+                        type="button"
+                        onClick={() => handleCategorySelect(cat.id)}
+                        className={`relative pb-2 text-xs font-extrabold whitespace-nowrap transition-colors ${
+                          active ? 'text-[#FF4D3D]' : 'text-white/55 hover:text-white/85'
+                        }`}
+                      >
+                        {cat.label}
+                        {active && (
+                          <motion.span
+                            layoutId="stickyCategoryUnderline"
+                            className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-[#FF4D3D]"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Row 2: Circular Dish Plate Icons */}
+                <div className="flex items-center justify-between gap-2.5 overflow-x-auto no-scrollbar pt-2.5 pb-1">
+                  {STICKY_FOOD_PLATES.map((item) => {
+                    const active = activeCategory === item.id;
+                    return (
+                      <button
+                        key={`plate-${item.id}`}
+                        type="button"
+                        onClick={() =>
+                          handleCategorySelect(active ? 'All' : item.id)
+                        }
+                        className="flex flex-col items-center gap-1 flex-shrink-0 group"
+                      >
+                        {item.image ? (
+                          <div
+                            className={`w-12 h-12 rounded-full p-0.5 border transition-all ${
+                              active
+                                ? 'border-[#C6FF33] bg-[#C6FF33]/20 scale-105 shadow-lime-glow'
+                                : 'border-white/15 bg-[#2F1342] group-hover:border-white/35'
+                            }`}
+                          >
+                            <img
+                              src={item.image}
+                              alt={item.label}
+                              className="w-full h-full rounded-full object-cover"
+                            />
+                          </div>
+                        ) : (
+                          <div
+                            className={`w-12 h-12 rounded-2xl flex flex-col items-center justify-center border font-mono leading-none transition-all ${
+                              active
+                                ? 'bg-[#C6FF33] text-[#230C33] border-[#C6FF33] shadow-lime-glow scale-105'
+                                : 'bg-gradient-to-br from-[#FF4D3D] to-[#9E2118] text-white border-white/15'
+                            }`}
+                          >
+                            <span className="text-[8px] font-bold uppercase opacity-90">
+                              under
+                            </span>
+                            <span className="text-[11px] font-black mt-0.5">₹199</span>
+                          </div>
+                        )}
+                        <span
+                          className={`text-[10px] font-bold whitespace-nowrap ${
+                            active ? 'text-[#C6FF33]' : 'text-white/75'
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </header>
 
         <AnimatePresence mode="wait">
@@ -499,7 +618,11 @@ export default function MarketplaceScreen() {
               >
                 {/* 5. SCROLLABLE BESTSELLERS + FEATURED/AD RESTAURANTS ROW */}
                 {filteredRestaurants.length > 0 && (
-                  <section aria-label="Bestsellers and featured kitchens" className="space-y-2.5">
+                  <section
+                    ref={bestsellerRef}
+                    aria-label="Bestsellers and featured kitchens"
+                    className="space-y-2.5"
+                  >
                     <div className="flex items-center justify-between">
                       <h3 className="text-xs font-mono uppercase tracking-wider text-white/60 font-bold">
                         Bestsellers &amp; Spotlight
