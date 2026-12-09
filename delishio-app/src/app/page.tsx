@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ArrowRight, Store, Sparkles } from 'lucide-react';
@@ -10,6 +10,10 @@ import { useDelishio } from '@/context/DelishioContext';
 export default function WelcomeScreen() {
   const router = useRouter();
   const { location, openPartnerModal } = useDelishio();
+
+  useEffect(() => {
+    router.prefetch('/marketplace');
+  }, [router]);
 
   const enterMarketplace = () => {
     router.push('/marketplace');
@@ -55,31 +59,22 @@ export default function WelcomeScreen() {
             />
 
             {/* Main Circular Delivery Art */}
-            <motion.div
-              initial={{ scale: 0.88, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 210, damping: 22 }}
-              className="relative z-10 w-[184px] h-[184px] sm:w-[220px] sm:h-[220px] rounded-full bg-[#FF4D3D] overflow-hidden shadow-[0_20px_50px_rgba(255,77,61,0.34)] ring-2 ring-white/10"
-            >
+            <div className="relative z-10 w-[184px] h-[184px] sm:w-[220px] sm:h-[220px] rounded-full bg-[#FF4D3D] overflow-hidden shadow-[0_20px_50px_rgba(255,77,61,0.34)] ring-2 ring-white/10">
               <img
                 src="/images/welcome-delivery.jpg"
                 alt="Delishio direct doorstep food delivery"
                 className="w-full h-full object-cover scale-[1.02]"
               />
-            </motion.div>
+            </div>
 
             {/* Floating Food 1 — Top-Left Smash Burger */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.7 }}
+              initial={false}
               animate={{
-                opacity: 1,
-                scale: 1,
                 y: [-4, 4, -4],
                 rotate: [-7, -2, -7],
               }}
               transition={{
-                opacity: { duration: 0.4, delay: 0.12 },
-                scale: { duration: 0.4, delay: 0.12 },
                 y: { duration: 4.2, repeat: Infinity, ease: 'easeInOut' },
                 rotate: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
               }}
@@ -94,16 +89,12 @@ export default function WelcomeScreen() {
 
             {/* Floating Badge 1 — Top-Right Electric Lime ₹0 FEE */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.7 }}
+              initial={false}
               animate={{
-                opacity: 1,
-                scale: 1,
                 y: [4, -5, 4],
                 rotate: [5, 1, 5],
               }}
               transition={{
-                opacity: { duration: 0.4, delay: 0.18 },
-                scale: { duration: 0.4, delay: 0.18 },
                 y: { duration: 3.8, repeat: Infinity, ease: 'easeInOut' },
                 rotate: { duration: 5, repeat: Infinity, ease: 'easeInOut' },
               }}
@@ -115,16 +106,12 @@ export default function WelcomeScreen() {
 
             {/* Floating Badge 2 — Bottom-Left REAL MENU PRICE */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.7 }}
+              initial={false}
               animate={{
-                opacity: 1,
-                scale: 1,
                 y: [4, -4, 4],
                 rotate: [-4, -1, -4],
               }}
               transition={{
-                opacity: { duration: 0.4, delay: 0.24 },
-                scale: { duration: 0.4, delay: 0.24 },
                 y: { duration: 4.6, repeat: Infinity, ease: 'easeInOut' },
                 rotate: { duration: 6, repeat: Infinity, ease: 'easeInOut' },
               }}
@@ -135,16 +122,12 @@ export default function WelcomeScreen() {
 
             {/* Floating Food 2 — Bottom-Right Sliders */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.7 }}
+              initial={false}
               animate={{
-                opacity: 1,
-                scale: 1,
                 y: [-4, 5, -4],
                 rotate: [8, 3, 8],
               }}
               transition={{
-                opacity: { duration: 0.4, delay: 0.3 },
-                scale: { duration: 0.4, delay: 0.3 },
                 y: { duration: 4.4, repeat: Infinity, ease: 'easeInOut' },
                 rotate: { duration: 5.8, repeat: Infinity, ease: 'easeInOut' },
               }}
@@ -179,32 +162,19 @@ export default function WelcomeScreen() {
             </motion.svg>
           </div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="text-[26px] sm:text-[32px] font-extrabold tracking-[-0.035em] leading-[1.06] text-[#FAF8F5]"
-          >
+          <h1 className="text-[26px] sm:text-[32px] font-extrabold tracking-[-0.035em] leading-[1.06] text-[#FAF8F5]">
             Fair Food Delivery <br />
             at Your Door
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.16 }}
-            className="mt-2 text-xs sm:text-sm text-white/65 max-w-[264px] leading-snug"
-          >
+          <p className="mt-2 text-xs sm:text-sm text-white/65 max-w-[264px] leading-snug">
             Dine-in prices with <span className="text-[#C6FF33] font-semibold">₹0 platform fees</span> for you, and flat 10–12% rates for kitchens.
-          </motion.p>
+          </p>
         </section>
 
         {/* Bottom Focused CTA */}
         <footer className="space-y-2 flex-shrink-0">
           <motion.button
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.22 }}
             whileHover={{ scale: 1.015 }}
             whileTap={{ scale: 0.97 }}
             type="button"
