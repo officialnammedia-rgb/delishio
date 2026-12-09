@@ -59,6 +59,7 @@ export interface RestaurantInfo {
   heroImage: string;
   categories: FoodCategory[];
   highlightTag: string;
+  awardTag: string;
 }
 
 export interface CouponOffer {
@@ -136,6 +137,7 @@ export const RESTAURANTS: RestaurantInfo[] = [
     heroImage: '/images/smash-burger-hero.jpg',
     categories: ['Burgers', 'Fries & Tacos', 'Late Night'],
     highlightTag: 'Dine-In Exact Prices',
+    awardTag: 'Best in Smash Burgers',
   },
   {
     id: 'buns-bakes',
@@ -157,6 +159,7 @@ export const RESTAURANTS: RestaurantInfo[] = [
     heroImage: '/images/buns-bakes.jpg',
     categories: ['Bakes & Melts', 'Burgers'],
     highlightTag: '0% Packaging Markup',
+    awardTag: 'Best in Truffle Bakes',
   },
   {
     id: 'bombay-burger-co',
@@ -178,6 +181,7 @@ export const RESTAURANTS: RestaurantInfo[] = [
     heroImage: '/images/bombay-burger.jpg',
     categories: ['Burgers', 'Fries & Tacos'],
     highlightTag: 'Avg. ₹62 Saved/Order',
+    awardTag: 'Best in Crispy Burgers',
   },
   {
     id: 'copper-clay',
@@ -199,6 +203,7 @@ export const RESTAURANTS: RestaurantInfo[] = [
     heroImage: '/images/biryani-thumb.webp',
     categories: ['Biryani & Bowls'],
     highlightTag: 'No Clay-Pot Surcharge',
+    awardTag: 'Best in Dum Biryani',
   },
   {
     id: 'midnight-skillet',
@@ -220,6 +225,7 @@ export const RESTAURANTS: RestaurantInfo[] = [
     heroImage: '/images/tandoori-bowl.jpg',
     categories: ['Fries & Tacos', 'Biryani & Bowls', 'Late Night'],
     highlightTag: 'Open Till 3:00 AM',
+    awardTag: 'Best in Late-Night Tacos',
   },
   {
     id: 'cocoa-crumb',
@@ -241,6 +247,7 @@ export const RESTAURANTS: RestaurantInfo[] = [
     heroImage: '/images/cocoa-dessert.jpg',
     categories: ['Desserts', 'Late Night'],
     highlightTag: 'Same Price as Cafe Counter',
+    awardTag: 'Best in Craft Desserts',
   },
 ];
 
