@@ -24,10 +24,10 @@ export const RouteTransitionLoader: React.FC = () => {
     }
   };
 
-  // Pre-warm loader rider illustration in browser memory so loader never flashes blank
+  // Pre-warm minimalist loader studio cloche render
   useEffect(() => {
     const img = new window.Image();
-    img.src = '/images/delishio-loader-art.jpg';
+    img.src = '/images/delishio-loader-cloche.jpg';
   }, []);
 
   // Intercept clicks on internal links AND programmatic delishio:navigate events

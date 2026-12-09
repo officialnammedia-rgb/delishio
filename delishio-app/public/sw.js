@@ -1,4 +1,4 @@
-const CACHE_NAME = 'delishio-app-v4';
+const CACHE_NAME = 'delishio-app-v5';
 const CORE_ASSETS = [
   '/',
   '/marketplace',
@@ -7,7 +7,7 @@ const CORE_ASSETS = [
   '/icon-512.png',
   '/images/delishio-logo-white.png',
   '/images/welcome-delivery.jpg',
-  '/images/delishio-loader-art.jpg',
+  '/images/delishio-loader-cloche.jpg',
   '/images/banner-burger-art.png',
   '/images/banner-pizza-art.png',
   '/images/smash-burger-hero.jpg',

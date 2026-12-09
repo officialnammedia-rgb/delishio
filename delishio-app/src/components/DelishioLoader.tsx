@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { DelishioWordmark } from '@/components/DelishioWordmark';
 
 const MOTTOS = [
   { pre: 'Real food, ', highlight: 'real prices.' },
@@ -37,47 +36,33 @@ export const DelishioLoader: React.FC<DelishioLoaderProps> = ({ message }) => {
       aria-label="Loading Delishio"
       className="fixed inset-0 z-[80] bg-[#230C33] text-[#FAF8F5] flex flex-col items-center justify-center px-6 select-none overflow-hidden"
     >
-      {/* Ambient Coral + Lime Radial Glow */}
+      {/* Subtle Studio Glow */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle 220px at 50% 45%, rgba(255, 77, 61, 0.18), transparent 72%), radial-gradient(circle 180px at 50% 45%, rgba(198, 255, 51, 0.09), transparent 76%)',
+            'radial-gradient(circle 200px at 50% 46%, rgba(255, 77, 61, 0.12), transparent 72%)',
         }}
       />
 
-      {/* Orbital Progress Ring + Delishio Rider Sticker */}
+      {/* Minimalist Studio 3D Cloche inside Clean Orbital Arc */}
       <div className="relative flex items-center justify-center w-44 h-44 sm:w-48 sm:h-48">
-        {/* Subtle Dashed Track Ring */}
         <svg viewBox="0 0 180 180" className="absolute inset-0 w-full h-full">
           <circle
             cx="90"
             cy="90"
-            r="82"
+            r="84"
             fill="none"
-            stroke="rgba(255, 255, 255, 0.08)"
-            strokeWidth="3"
+            stroke="rgba(255, 255, 255, 0.06)"
+            strokeWidth="2.5"
           />
-          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-            <line
-              key={deg}
-              x1="90"
-              y1="10"
-              x2="90"
-              y2="16"
-              stroke="rgba(255, 255, 255, 0.18)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              transform={`rotate(${deg} 90 90)`}
-            />
-          ))}
         </svg>
 
-        {/* Spinning Coral-to-Lime Gradient Progress Arc */}
+        {/* Smooth Precision Coral-to-Lime Sweep Arc */}
         <motion.svg
           viewBox="0 0 180 180"
           animate={{ rotate: 360 }}
-          transition={{ duration: 1.25, repeat: Infinity, ease: 'linear' }}
+          transition={{ duration: 1.3, repeat: Infinity, ease: 'linear' }}
           className="absolute inset-0 w-full h-full"
         >
           <defs>
@@ -89,52 +74,37 @@ export const DelishioLoader: React.FC<DelishioLoaderProps> = ({ message }) => {
           <circle
             cx="90"
             cy="90"
-            r="82"
+            r="84"
             fill="none"
             stroke="url(#delishioArc)"
-            strokeWidth="4.5"
+            strokeWidth="3.2"
             strokeLinecap="round"
-            strokeDasharray="150 370"
+            strokeDasharray="125 405"
           />
         </motion.svg>
 
-        {/* Orbiting 4-Point Delishio Spark */}
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
-          className="absolute inset-0 pointer-events-none"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className="w-3.5 h-3.5 text-[#C6FF33] mx-auto -mt-1 drop-shadow-[0_0_8px_rgba(198,255,51,0.8)]"
-            fill="currentColor"
-          >
-            <path d="M12 0C13 9 15 11 24 12C15 13 13 15 12 24C11 15 9 13 0 12C9 11 11 9 12 0Z" />
-          </svg>
-        </motion.div>
-
-        {/* Center Dark Plum Circle with Animated Scooter Rider */}
-        <div className="relative w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-[#280C3D] border border-white/10 overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
+        {/* Floating Minimalist Cloche Icon */}
+        <div className="relative w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-[#230C33] overflow-hidden flex items-center justify-center">
           <motion.img
-            src="/images/delishio-loader-art.jpg"
-            alt="Delishio express delivery"
-            animate={{ y: [-2.5, 2.5, -2.5], rotate: [-1.5, 1.5, -1.5] }}
-            transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-full h-full object-cover scale-105"
+            src="/images/delishio-loader-cloche.jpg"
+            alt="Delishio"
+            animate={{ y: [-3, 3, -3] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+            className="w-full h-full object-cover scale-110"
           />
         </div>
       </div>
 
-      {/* Animated Crazy Delishio Motto */}
-      <div className="mt-7 text-center min-h-[52px] flex flex-col items-center justify-center">
+      {/* Single Clean Delishio Motto Directly Beneath */}
+      <div className="mt-6 text-center min-h-[32px] flex items-center justify-center">
         <AnimatePresence mode="wait">
           <motion.p
             key={message ?? mottoIdx}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
+            exit={{ opacity: 0, y: -5 }}
             transition={{ duration: 0.2 }}
-            className="text-lg sm:text-xl font-extrabold tracking-[-0.03em] text-[#FAF8F5]"
+            className="text-base sm:text-lg font-extrabold tracking-[-0.03em] text-[#FAF8F5]"
           >
             {message ? (
               message
@@ -146,15 +116,6 @@ export const DelishioLoader: React.FC<DelishioLoaderProps> = ({ message }) => {
             )}
           </motion.p>
         </AnimatePresence>
-
-        <span className="mt-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#FF4D3D]">
-          FAIR FOOD • ₹0 PLATFORM FEE
-        </span>
-      </div>
-
-      {/* Subtle Anchored Wordmark */}
-      <div className="absolute bottom-8 opacity-75">
-        <DelishioWordmark variant="light" className="h-5 w-auto" />
       </div>
     </motion.div>
   );
