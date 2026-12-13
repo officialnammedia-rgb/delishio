@@ -136,10 +136,17 @@ export default function CheckoutPage() {
           <div className="flex gap-2.5">
             <button
               type="button"
-              onClick={() => router.push('/marketplace')}
+              onClick={() => router.push(`/orders/${confirmedOrder.id}`)}
               className="flex-1 py-3.5 rounded-full bg-[#FF4D3D] text-white font-extrabold text-sm shadow-coral-glow active:scale-95 transition-transform"
             >
-              Track &amp; Browse
+              Track Live Order
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push('/marketplace')}
+              className="px-5 py-3.5 rounded-full bg-[#230C33] border border-white/15 text-[#FAF8F5] font-extrabold text-sm active:scale-95 transition-transform"
+            >
+              Home
             </button>
           </div>
         </motion.div>

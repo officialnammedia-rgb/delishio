@@ -17,12 +17,10 @@ import {
   Moon,
   Cookie,
   Heart,
-  Plus,
   Home,
   ReceiptText,
   User,
   Store,
-  Sparkles,
   Check,
   Star,
   X,
@@ -33,13 +31,14 @@ import {
   DELHI_LOCATIONS,
   MARKETPLACE_MENU,
   RESTAURANTS,
-  DishItem,
   HomeCategoryTab,
 } from '@/data/marketplaceData';
 import { useDelishio, ActiveTab, DeliveryFilterMode } from '@/context/DelishioContext';
 import { DelishioWordmark } from '@/components/DelishioWordmark';
 import { GenZCartoonBanner } from '@/components/GenZCartoonBanner';
 import { ProfileScreen } from '@/components/ProfileScreen';
+import { SearchScreen } from '@/components/SearchScreen';
+import { OrdersScreen } from '@/components/OrdersScreen';
 
 const HOME_CATEGORIES: { id: HomeCategoryTab; label: string; icon: LucideIcon }[] = [
   { id: 'All', label: 'All', icon: LayoutGrid },
@@ -77,15 +76,12 @@ export default function MarketplaceScreen() {
     toggleFavorite,
     searchQuery,
     setSearchQuery,
-    openDishDrawer,
     openPartnerModal,
     cart,
-    addOrUpdateCart,
     clearCart,
     cartTotal,
     cartCount,
     totalSaved,
-    orders,
   } = useDelishio();
 
   const [locationMenuOpen, setLocationMenuOpen] = useState(false);
@@ -234,31 +230,6 @@ export default function MarketplaceScreen() {
     });
   }, [activeCategory, deliveryFilter, searchQuery, vegOnly]);
 
-  const searchedDishes = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q && activeTab !== 'search') return [];
-    return MARKETPLACE_MENU.filter((dish) => {
-      if (vegOnly && !dish.isVeg) return false;
-      const matchesSearch =
-        !q ||
-        dish.name.toLowerCase().includes(q) ||
-        dish.restaurant.toLowerCase().includes(q) ||
-        dish.category.toLowerCase().includes(q);
-      return matchesSearch;
-    });
-  }, [searchQuery, activeTab, vegOnly]);
-
-  const quickAddDish = (e: React.MouseEvent, dish: DishItem) => {
-    e.stopPropagation();
-    const existing = cart.find((item) => item.dish.id === dish.id);
-    addOrUpdateCart(
-      dish,
-      existing ? existing.quantity + 1 : 1,
-      existing ? existing.selectedAddonIds : []
-    );
-  };
-
-  const totalOrdersSavings = orders.reduce((sum, ord) => sum + ord.savedVsLegacy, 0);
   const primaryCartItem = cart[0]?.dish;
 
   const showStickyFilterHeader =
@@ -509,7 +480,7 @@ export default function MarketplaceScreen() {
         )}
 
         <AnimatePresence mode="wait">
-          {(activeTab === 'home' || activeTab === 'search') && (
+          {activeTab === 'home' && !searchQuery.trim() && (
             <motion.main
               key="discovery"
               initial={{ opacity: 0, y: 6 }}
@@ -559,22 +530,6 @@ export default function MarketplaceScreen() {
                   {/* 3. ANIMATED CARTOONISH GEN-Z HERO BANNER */}
                   <GenZCartoonBanner />
                 </>
-              )}
-
-              {/* SEARCH TAB QUICK TAGS */}
-              {activeTab === 'search' && (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {['Smash', 'Biryani', 'Tacos', 'Brownie', 'Fries', 'Paneer'].map((term) => (
-                    <button
-                      key={term}
-                      type="button"
-                      onClick={() => setSearchQuery(term)}
-                      className="px-3 py-1.5 rounded-full bg-[#2F1342] border border-white/[0.08] text-xs font-semibold text-white/85 hover:border-[#FF4D3D]"
-                    >
-                      {term}
-                    </button>
-                  ))}
-                </div>
               )}
 
               {/* 4. SEGMENTED FILTER PILL: MIN ₹100 OFF vs FAST DELIVERY */}
@@ -810,54 +765,19 @@ export default function MarketplaceScreen() {
                     </div>
                   )}
                 </section>
-
-                {/* DISH RESULTS WHEN SEARCHING */}
-                {searchedDishes.length > 0 && (
-                  <section aria-label="Dish matches" className="space-y-2.5 pt-1">
-                    <h3 className="text-sm font-extrabold tracking-tight text-[#FAF8F5]">
-                      Dishes ({searchedDishes.length})
-                    </h3>
-                    <div className="space-y-2">
-                      {searchedDishes.map((dish) => (
-                        <motion.div
-                          key={dish.id}
-                          whileTap={{ scale: 0.99 }}
-                          onClick={() => openDishDrawer(dish)}
-                          role="button"
-                          tabIndex={0}
-                          onKeyDown={(e) => e.key === 'Enter' && openDishDrawer(dish)}
-                          className="rounded-[20px] bg-[#2F1342] border border-white/[0.08] p-2.5 flex items-center gap-3 cursor-pointer"
-                        >
-                          <img
-                            src={dish.image}
-                            alt={dish.name}
-                            className="w-14 h-14 rounded-2xl object-cover flex-shrink-0"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <div className="text-xs font-extrabold text-[#FAF8F5] truncate">
-                              {dish.name}
-                            </div>
-                            <div className="text-[11px] text-white/55 truncate">
-                              {dish.restaurant}
-                            </div>
-                            <div className="font-mono text-xs font-black text-[#FAF8F5] mt-0.5 tabular-price">
-                              ₹{dish.price}
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={(e) => quickAddDish(e, dish)}
-                            aria-label={`Add ${dish.name}`}
-                            className="px-3 py-1.5 rounded-full bg-[#FF4D3D] text-white font-mono text-[10px] font-extrabold inline-flex items-center gap-0.5"
-                          >
-                            <Plus size={10} strokeWidth={3} /> ADD
-                          </button>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </section>
-                )}
               </motion.div>
+            </motion.main>
+          )}
+
+          {(activeTab === 'search' || (activeTab === 'home' && searchQuery.trim().length > 0)) && (
+            <motion.main
+              key="search"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
+            >
+              <SearchScreen />
             </motion.main>
           )}
 
@@ -867,40 +787,9 @@ export default function MarketplaceScreen() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="pt-4 space-y-3"
+              transition={{ duration: 0.18 }}
             >
-              <div className="rounded-[22px] bg-[#C6FF33] text-[#230C33] p-4 shadow-lime-glow flex items-center justify-between">
-                <div>
-                  <div className="text-[10px] font-mono font-extrabold uppercase">
-                    Total Saved vs Legacy Apps
-                  </div>
-                  <div className="font-mono text-2xl font-black tabular-price">
-                    ₹{totalOrdersSavings}
-                  </div>
-                </div>
-                <Sparkles size={22} />
-              </div>
-
-              {orders.map((order) => (
-                <div
-                  key={order.id}
-                  className="rounded-[22px] bg-[#2F1342] border border-white/[0.08] p-4 space-y-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-extrabold text-[#FF4D3D]">
-                      ORDER #{order.id}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#C6FF33] text-[#230C33] font-mono text-[10px] font-extrabold">
-                      Saved ₹{order.savedVsLegacy}
-                    </span>
-                  </div>
-                  <div className="text-sm font-bold text-[#FAF8F5]">{order.itemsSummary}</div>
-                  <div className="flex items-center justify-between text-xs text-white/65 font-mono pt-1 border-t border-white/[0.06]">
-                    <span>{order.eta}</span>
-                    <span className="font-bold text-[#FAF8F5] tabular-price">₹{order.total}</span>
-                  </div>
-                </div>
-              ))}
+              <OrdersScreen />
             </motion.main>
           )}
 

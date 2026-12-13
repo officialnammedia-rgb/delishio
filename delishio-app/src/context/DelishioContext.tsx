@@ -17,7 +17,11 @@ export interface CartEntry {
 
 export interface PlacedOrder {
   id: string;
+  restaurantId: string;
+  restaurantName: string;
+  image: string;
   itemsSummary: string;
+  entries?: CartEntry[];
   subtotal: number;
   couponCode?: string;
   couponDiscount: number;
@@ -28,6 +32,7 @@ export interface PlacedOrder {
   paymentMethod: string;
   eta: string;
   placedAt: string;
+  isLive?: boolean;
 }
 
 export type ActiveTab = 'home' | 'search' | 'orders' | 'profile';
@@ -75,6 +80,7 @@ interface DelishioContextValue {
   setPaymentMethod: (method: PaymentMethod) => void;
   orders: PlacedOrder[];
   placeOrderNow: () => PlacedOrder | null;
+  reorderOrder: (orderId: string) => void;
 }
 
 const DelishioContext = createContext<DelishioContextValue | null>(null);
@@ -114,7 +120,17 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [orders, setOrders] = useState<PlacedOrder[]>([
     {
       id: 'DL-8841',
+      restaurantId: 'smash-co',
+      restaurantName: 'Smash & Co.',
+      image: '/images/smash-burger-hero.jpg',
       itemsSummary: '1× Double Oklahoma Smash Burger',
+      entries: [
+        {
+          dish: HERO_FEATURED_DISH,
+          quantity: 1,
+          selectedAddonIds: [],
+        },
+      ],
       subtotal: 189,
       couponCode: 'ZEROFEES',
       couponDiscount: 30,
@@ -125,6 +141,7 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       paymentMethod: 'UPI • Instant',
       eta: 'Delivered in 19 mins',
       placedAt: 'Yesterday • ₹0 Platform Fee',
+      isLive: false,
     },
   ]);
 
@@ -234,9 +251,14 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           ? 'Card • Zero Surcharge'
           : 'Pay on Delivery';
 
+    const firstDish = cart[0].dish;
     const newOrder: PlacedOrder = {
       id: `DL-${Math.floor(1000 + Math.random() * 8999)}`,
+      restaurantId: firstDish.restaurantId,
+      restaurantName: firstDish.restaurant,
+      image: firstDish.image,
       itemsSummary: summary,
+      entries: [...cart],
       subtotal: cartTotal,
       couponCode: couponDiscount > 0 ? appliedCoupon?.code : undefined,
       couponDiscount,
@@ -245,8 +267,9 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       savedVsLegacy: totalSaved,
       location,
       paymentMethod: methodLabel,
-      eta: 'Kitchen Fired • ~18 mins',
+      eta: 'Arriving in ~18 mins',
       placedAt: 'Just now • ₹0 Platform Fee',
+      isLive: true,
     };
     setOrders((prev) => [newOrder, ...prev]);
     setCart([]);
@@ -254,6 +277,21 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setCouponError(null);
     setActiveTab('orders');
     return newOrder;
+  };
+
+  const reorderOrder = (orderId: string) => {
+    const target = orders.find((o) => o.id === orderId);
+    if (target?.entries && target.entries.length > 0) {
+      setCart(target.entries);
+    } else {
+      setCart([
+        {
+          dish: HERO_FEATURED_DISH,
+          quantity: 1,
+          selectedAddonIds: [],
+        },
+      ]);
+    }
   };
 
   return (
@@ -299,6 +337,7 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setPaymentMethod,
         orders,
         placeOrderNow,
+        reorderOrder,
       }}
     >
       {children}
