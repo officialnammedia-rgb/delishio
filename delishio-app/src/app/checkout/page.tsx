@@ -46,11 +46,13 @@ export default function CheckoutPage() {
     setDeliveryInstruction,
     paymentMethod,
     setPaymentMethod,
-    placeOrderNow,
+    submitOrderNow,
   } = useDelishio();
 
   const [couponInput, setCouponInput] = useState('');
   const [couponToast, setCouponToast] = useState<string | null>(null);
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<PlacedOrder | null>(null);
 
   const handleApplyInput = (e: React.FormEvent) => {
@@ -73,10 +75,16 @@ export default function CheckoutPage() {
     }
   };
 
-  const handlePlaceOrder = () => {
-    const order = placeOrderNow();
-    if (order) {
-      setConfirmedOrder(order);
+  const handlePlaceOrder = async () => {
+    if (placingOrder) return;
+    setPlacingOrder(true);
+    setOrderError(null);
+    const result = await submitOrderNow();
+    setPlacingOrder(false);
+    if (result.ok && result.order) {
+      setConfirmedOrder(result.order);
+    } else if (result.error) {
+      setOrderError(result.error);
     }
   };
 
@@ -515,14 +523,22 @@ export default function CheckoutPage() {
       {/* Fixed Place Order CTA */}
       {cart.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 z-40 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2 bg-gradient-to-t from-[#230C33] via-[#230C33]/90 to-transparent">
-          <div className="max-w-md mx-auto">
+          <div className="max-w-md mx-auto space-y-1.5">
+            {orderError && (
+              <div className="text-center font-mono text-[11px] font-bold text-[#FF4D3D]">
+                {orderError}
+              </div>
+            )}
             <motion.button
               whileTap={{ scale: 0.97 }}
+              disabled={placingOrder}
               type="button"
               onClick={handlePlaceOrder}
-              className="w-full py-4 px-5 rounded-full bg-[#FF4D3D] hover:bg-[#ea4233] text-white font-extrabold text-sm tracking-tight flex items-center justify-between shadow-coral-glow transition-colors"
+              className="w-full py-4 px-5 rounded-full bg-[#FF4D3D] hover:bg-[#ea4233] disabled:opacity-65 text-white font-extrabold text-sm tracking-tight flex items-center justify-between shadow-coral-glow transition-all"
             >
-              <span className="font-mono tabular-price">Place Order • ₹{finalPayable}</span>
+              <span className="font-mono tabular-price">
+                {placingOrder ? 'Confirming Direct...' : `Place Order • ₹${finalPayable}`}
+              </span>
               <span className="px-2.5 py-0.5 rounded-full bg-[#C6FF33] text-[#230C33] font-mono text-[10px] font-black tabular-price">
                 Saved ₹{totalSaved}
               </span>

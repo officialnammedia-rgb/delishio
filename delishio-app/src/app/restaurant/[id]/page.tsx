@@ -37,16 +37,36 @@ export default function RestaurantDetailPage() {
   const [menuFilter, setMenuFilter] = useState<MenuFilter>('All');
 
   const restaurant = useMemo(
-    () => RESTAURANTS.find((r) => r.id === restaurantId) ?? RESTAURANTS[0],
+    () => RESTAURANTS.find((r) => r.id === restaurantId) ?? null,
     [restaurantId]
   );
 
   const dishes = useMemo(() => {
+    if (!restaurant) return [];
     const list = MARKETPLACE_MENU.filter((d) => d.restaurantId === restaurant.id);
     if (menuFilter === 'All') return list;
     if (menuFilter === 'Veg Only') return list.filter((d) => d.isVeg);
     return list.filter((d) => d.menuGroup === menuFilter);
-  }, [restaurant.id, menuFilter]);
+  }, [restaurant, menuFilter]);
+
+  if (!restaurant) {
+    return (
+      <main className="min-h-[100dvh] bg-[#230C33] text-[#FAF8F5] flex flex-col items-center justify-center px-6 text-center">
+        <div className="max-w-sm w-full rounded-[26px] bg-[#2F1342] border border-white/10 p-6 space-y-4">
+          <h1 className="text-xl font-extrabold">Kitchen Not Found</h1>
+          <p className="text-xs text-white/65">
+            That kitchen isn&apos;t listed right now. Explore all open Delhi kitchens below.
+          </p>
+          <Link
+            href="/marketplace"
+            className="inline-flex w-full justify-center py-3.5 rounded-full bg-[#FF4D3D] text-white font-extrabold text-sm shadow-coral-glow"
+          >
+            Browse Open Kitchens
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   const getCartEntry = (dishId: string) => cart.find((c) => c.dish.id === dishId);
 

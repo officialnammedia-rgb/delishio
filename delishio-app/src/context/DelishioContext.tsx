@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   COUPON_OFFERS,
   CouponOffer,
@@ -13,6 +13,12 @@ export interface CartEntry {
   dish: DishItem;
   quantity: number;
   selectedAddonIds: string[];
+}
+
+export interface CustomerProfile {
+  name: string;
+  phone: string;
+  email: string;
 }
 
 export interface PlacedOrder {
@@ -38,6 +44,18 @@ export interface PlacedOrder {
 export type ActiveTab = 'home' | 'search' | 'orders' | 'profile';
 export type PaymentMethod = 'upi' | 'card' | 'cod';
 export type DeliveryFilterMode = 'min100' | 'fast';
+
+const STORAGE_KEY = 'delishio_mvp_state_v1';
+
+interface PersistedState {
+  location?: string;
+  deliveryInstruction?: string;
+  paymentMethod?: PaymentMethod;
+  favorites?: string[];
+  cart?: CartEntry[];
+  orders?: PlacedOrder[];
+  profile?: CustomerProfile;
+}
 
 interface DelishioContextValue {
   location: string;
@@ -78,10 +96,46 @@ interface DelishioContextValue {
   setDeliveryInstruction: (note: string) => void;
   paymentMethod: PaymentMethod;
   setPaymentMethod: (method: PaymentMethod) => void;
+  profile: CustomerProfile;
+  updateProfile: (next: Partial<CustomerProfile>) => void;
   orders: PlacedOrder[];
-  placeOrderNow: () => PlacedOrder | null;
+  submitOrderNow: () => Promise<{ ok: boolean; order?: PlacedOrder; error?: string }>;
   reorderOrder: (orderId: string) => void;
 }
+
+const DEFAULT_ORDERS: PlacedOrder[] = [
+  {
+    id: 'DL-8841',
+    restaurantId: 'smash-co',
+    restaurantName: 'Smash & Co.',
+    image: '/images/smash-burger-hero.jpg',
+    itemsSummary: '1× Double Oklahoma Smash Burger',
+    entries: [
+      {
+        dish: HERO_FEATURED_DISH,
+        quantity: 1,
+        selectedAddonIds: [],
+      },
+    ],
+    subtotal: 189,
+    couponCode: 'ZEROFEES',
+    couponDiscount: 30,
+    total: 159,
+    feeAndMarkupSaved: 68,
+    savedVsLegacy: 98,
+    location: 'Hauz Khas, New Delhi',
+    paymentMethod: 'UPI • Instant',
+    eta: 'Delivered in 19 mins',
+    placedAt: 'Yesterday • ₹0 Platform Fee',
+    isLive: false,
+  },
+];
+
+const DEFAULT_PROFILE: CustomerProfile = {
+  name: 'Naman Kumar',
+  phone: '+91 - 8810541185',
+  email: 'official.nammedia1@gmail.com',
+};
 
 const DelishioContext = createContext<DelishioContextValue | null>(null);
 
@@ -93,22 +147,15 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [deliveryFilter, setDeliveryFilter] = useState<DeliveryFilterMode>('min100');
   const [favorites, setFavorites] = useState<string[]>(['smash-co']);
   const [searchQuery, setSearchQuery] = useState('');
-
-  const toggleVegOnly = () => setVegOnly((prev) => !prev);
-  const toggleFavorite = (id: string) => {
-    setFavorites((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
   const [drawerDish, setDrawerDish] = useState<DishItem | null>(null);
   const [partnerOpen, setPartnerOpen] = useState(false);
-
   const [appliedCoupon, setAppliedCoupon] = useState<CouponOffer | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [deliveryInstruction, setDeliveryInstruction] = useState('Ring bell once & hand over');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('upi');
+  const [profile, setProfile] = useState<CustomerProfile>(DEFAULT_PROFILE);
 
-  // Pre-seed bag with 1x Smash & Co. ₹189 so the checkout CTA & live totals feel alive immediately
+  // Pre-seed bag on brand-new sessions so checkout flow works out-of-box
   const [cart, setCart] = useState<CartEntry[]>([
     {
       dish: HERO_FEATURED_DISH,
@@ -117,33 +164,58 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     },
   ]);
 
-  const [orders, setOrders] = useState<PlacedOrder[]>([
-    {
-      id: 'DL-8841',
-      restaurantId: 'smash-co',
-      restaurantName: 'Smash & Co.',
-      image: '/images/smash-burger-hero.jpg',
-      itemsSummary: '1× Double Oklahoma Smash Burger',
-      entries: [
-        {
-          dish: HERO_FEATURED_DISH,
-          quantity: 1,
-          selectedAddonIds: [],
-        },
-      ],
-      subtotal: 189,
-      couponCode: 'ZEROFEES',
-      couponDiscount: 30,
-      total: 159,
-      feeAndMarkupSaved: 68,
-      savedVsLegacy: 98,
-      location: 'Hauz Khas, New Delhi',
-      paymentMethod: 'UPI • Instant',
-      eta: 'Delivered in 19 mins',
-      placedAt: 'Yesterday • ₹0 Platform Fee',
-      isLive: false,
-    },
-  ]);
+  const [orders, setOrders] = useState<PlacedOrder[]>(DEFAULT_ORDERS);
+  const hydratedRef = useRef(false);
+
+  // Load persisted client state safely after mount (prevents SSR hydration mismatch)
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as PersistedState;
+        if (parsed.location) setLocation(parsed.location);
+        if (parsed.deliveryInstruction) setDeliveryInstruction(parsed.deliveryInstruction);
+        if (parsed.paymentMethod) setPaymentMethod(parsed.paymentMethod);
+        if (Array.isArray(parsed.favorites)) setFavorites(parsed.favorites);
+        if (Array.isArray(parsed.cart)) setCart(parsed.cart);
+        if (Array.isArray(parsed.orders) && parsed.orders.length > 0) setOrders(parsed.orders);
+        if (parsed.profile) setProfile((prev) => ({ ...prev, ...parsed.profile }));
+      }
+    } catch {
+      // Ignore corrupt localStorage payloads gracefully
+    } finally {
+      hydratedRef.current = true;
+    }
+  }, []);
+
+  // Persist meaningful user state whenever updated
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    try {
+      const payload: PersistedState = {
+        location,
+        deliveryInstruction,
+        paymentMethod,
+        favorites,
+        cart,
+        orders,
+        profile,
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore quota / private-browsing storage restrictions
+    }
+  }, [location, deliveryInstruction, paymentMethod, favorites, cart, orders, profile]);
+
+  const toggleVegOnly = () => setVegOnly((prev) => !prev);
+  const toggleFavorite = (id: string) => {
+    setFavorites((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+  const updateProfile = (next: Partial<CustomerProfile>) => {
+    setProfile((prev) => ({ ...prev, ...next }));
+  };
 
   const openDishDrawer = (dish: DishItem) => setDrawerDish(dish);
   const closeDishDrawer = () => setDrawerDish(null);
@@ -196,7 +268,6 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     0
   );
 
-  // Evaluate currently active coupon dynamically against cartTotal
   const isCouponEligible = Boolean(appliedCoupon && cartTotal >= appliedCoupon.minOrder);
 
   const couponDiscount =
@@ -239,8 +310,11 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setCouponError(null);
   };
 
-  const placeOrderNow = () => {
-    if (cart.length === 0) return null;
+  const submitOrderNow = async (): Promise<{ ok: boolean; order?: PlacedOrder; error?: string }> => {
+    if (cart.length === 0) {
+      return { ok: false, error: 'Your cart is empty.' };
+    }
+
     const summary = cart
       .map((entry) => `${entry.quantity}× ${entry.dish.name}`)
       .join(', ');
@@ -251,32 +325,82 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           ? 'Card • Zero Surcharge'
           : 'Pay on Delivery';
 
+    let canonicalOrderId = `DL-${Math.floor(1000 + Math.random() * 8999)}`;
+    let canonicalTotal = finalPayable;
+    let canonicalSaved = totalSaved;
+    let canonicalFeeSaved = cartSavings;
+    let canonicalDiscount = couponDiscount;
+    let canonicalCoupon = couponDiscount > 0 ? appliedCoupon?.code : undefined;
+
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: cart.map((entry) => ({
+            dishId: entry.dish.id,
+            quantity: entry.quantity,
+            selectedAddonIds: entry.selectedAddonIds,
+          })),
+          couponCode: canonicalCoupon,
+          location,
+          paymentMethod: methodLabel,
+          deliveryInstruction,
+        }),
+      });
+
+      if (res.ok) {
+        const data = (await res.json()) as {
+          ok: boolean;
+          orderId: string;
+          receipt: {
+            couponCode?: string;
+            couponDiscount: number;
+            totalPayable: number;
+            feeAndMarkupSaved: number;
+            totalSaved: number;
+          };
+        };
+        if (data.ok && data.orderId && data.receipt) {
+          canonicalOrderId = data.orderId;
+          canonicalTotal = data.receipt.totalPayable;
+          canonicalSaved = data.receipt.totalSaved;
+          canonicalFeeSaved = data.receipt.feeAndMarkupSaved;
+          canonicalDiscount = data.receipt.couponDiscount;
+          canonicalCoupon = data.receipt.couponCode;
+        }
+      }
+    } catch {
+      // Allow graceful PWA offline ordering fallback with client-verified pricing
+    }
+
     const firstDish = cart[0].dish;
     const newOrder: PlacedOrder = {
-      id: `DL-${Math.floor(1000 + Math.random() * 8999)}`,
+      id: canonicalOrderId,
       restaurantId: firstDish.restaurantId,
       restaurantName: firstDish.restaurant,
       image: firstDish.image,
       itemsSummary: summary,
       entries: [...cart],
       subtotal: cartTotal,
-      couponCode: couponDiscount > 0 ? appliedCoupon?.code : undefined,
-      couponDiscount,
-      total: finalPayable,
-      feeAndMarkupSaved: cartSavings,
-      savedVsLegacy: totalSaved,
+      couponCode: canonicalCoupon,
+      couponDiscount: canonicalDiscount,
+      total: canonicalTotal,
+      feeAndMarkupSaved: canonicalFeeSaved,
+      savedVsLegacy: canonicalSaved,
       location,
       paymentMethod: methodLabel,
       eta: 'Arriving in ~18 mins',
       placedAt: 'Just now • ₹0 Platform Fee',
       isLive: true,
     };
+
     setOrders((prev) => [newOrder, ...prev]);
     setCart([]);
     setAppliedCoupon(null);
     setCouponError(null);
     setActiveTab('orders');
-    return newOrder;
+    return { ok: true, order: newOrder };
   };
 
   const reorderOrder = (orderId: string) => {
@@ -335,8 +459,10 @@ export const DelishioProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setDeliveryInstruction,
         paymentMethod,
         setPaymentMethod,
+        profile,
+        updateProfile,
         orders,
-        placeOrderNow,
+        submitOrderNow,
         reorderOrder,
       }}
     >

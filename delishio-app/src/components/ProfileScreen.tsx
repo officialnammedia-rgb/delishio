@@ -57,11 +57,10 @@ export const ProfileScreen: React.FC = () => {
     paymentMethod,
     setPaymentMethod,
     applyCoupon,
+    profile,
+    updateProfile,
   } = useDelishio();
 
-  const [name, setName] = useState('Naman Kumar');
-  const [phone, setPhone] = useState('+91 - 8810541185');
-  const [email, setEmail] = useState('official.nammedia1@gmail.com');
   const [passExpanded, setPassExpanded] = useState(false);
   const [activeSheet, setActiveSheet] = useState<ActiveSheet>(null);
   const [voucherNotice, setVoucherNotice] = useState<string | null>(null);
@@ -109,10 +108,10 @@ export const ProfileScreen: React.FC = () => {
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-[24px] font-black tracking-[-0.03em] text-[#FAF8F5] leading-tight truncate">
-              {name}
+              {profile.name}
             </h1>
-            <div className="font-mono text-xs text-white/65 mt-1">{phone}</div>
-            <div className="text-xs text-white/55 truncate mt-0.5">{email}</div>
+            <div className="font-mono text-xs text-white/65 mt-1">{profile.phone}</div>
+            <div className="text-xs text-white/55 truncate mt-0.5">{profile.email}</div>
           </div>
 
           <button
@@ -370,8 +369,8 @@ export const ProfileScreen: React.FC = () => {
                     </label>
                     <input
                       type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
+                      value={profile.name}
+                      onChange={(e) => updateProfile({ name: e.target.value })}
                       className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#230C33] border border-white/10 text-xs text-[#FAF8F5] focus:outline-none focus:border-[#FF4D3D]"
                     />
                   </div>
@@ -379,8 +378,8 @@ export const ProfileScreen: React.FC = () => {
                     <label className="font-mono text-[10px] uppercase text-white/55">Phone</label>
                     <input
                       type="text"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      value={profile.phone}
+                      onChange={(e) => updateProfile({ phone: e.target.value })}
                       className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#230C33] border border-white/10 text-xs text-[#FAF8F5] focus:outline-none focus:border-[#FF4D3D]"
                     />
                   </div>
@@ -388,8 +387,8 @@ export const ProfileScreen: React.FC = () => {
                     <label className="font-mono text-[10px] uppercase text-white/55">Email</label>
                     <input
                       type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      value={profile.email}
+                      onChange={(e) => updateProfile({ email: e.target.value })}
                       className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#230C33] border border-white/10 text-xs text-[#FAF8F5] focus:outline-none focus:border-[#FF4D3D]"
                     />
                   </div>

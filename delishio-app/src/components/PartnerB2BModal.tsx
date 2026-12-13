@@ -22,6 +22,9 @@ export const PartnerB2BModal: React.FC = () => {
   const [monthlySales, setMonthlySales] = useState(350000);
   const [kitchenName, setKitchenName] = useState('');
   const [phone, setPhone] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [partnerRefId, setPartnerRefId] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
@@ -39,9 +42,43 @@ export const PartnerB2BModal: React.FC = () => {
   const monthlySaved = monthlySales * 0.24;
   const yearlySaved = monthlySaved * 12;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!kitchenName.trim() || !phone.trim()) return;
+    if (submitting) return;
+    setFormError(null);
+    const trimmedName = kitchenName.trim();
+    const digitsOnly = phone.replace(/\D/g, '');
+    if (trimmedName.length < 2) {
+      setFormError('Please enter your restaurant or kitchen name.');
+      return;
+    }
+    if (digitsOnly.length < 10) {
+      setFormError('Please enter a valid 10-digit WhatsApp / phone number.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/partners', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          kitchenName: trimmedName,
+          phone: phone.trim(),
+          monthlySales,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; partnerRefId?: string; error?: string };
+      if (!res.ok) {
+        setFormError(data.error || 'Could not submit application.');
+        setSubmitting(false);
+        return;
+      }
+      setPartnerRefId(data.partnerRefId ?? null);
+    } catch {
+      // Allow offline lead capture cleanly
+    }
+    setSubmitting(false);
     setSubmitted(true);
   };
 
@@ -86,7 +123,7 @@ export const PartnerB2BModal: React.FC = () => {
               className="w-14 h-14 mx-auto rounded-2xl shadow-lime-glow"
             />
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C6FF33] text-[#230C33] font-mono text-[10px] font-black">
-              <CheckCircle2 size={12} /> ~90% PAYOUT RESERVED
+              <CheckCircle2 size={12} /> {partnerRefId ? `${partnerRefId} • ` : ''}~90% PAYOUT RESERVED
             </div>
             <h3 className="text-xl font-extrabold tracking-tight">
               {kitchenName} is locked in.
@@ -173,11 +210,15 @@ export const PartnerB2BModal: React.FC = () => {
                 onChange={(e) => setPhone(e.target.value)}
                 className="w-full px-4 py-3 rounded-2xl bg-[#230C33] border border-white/10 text-sm font-semibold text-[#FAF8F5] placeholder:text-white/35 focus:outline-none focus:border-[#FF4D3D]"
               />
+              {formError && (
+                <div className="text-[11px] font-semibold text-[#FF4D3D] px-1">{formError}</div>
+              )}
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-full bg-[#FF4D3D] hover:bg-[#eb4132] text-white font-extrabold text-sm tracking-tight flex items-center justify-center gap-2 shadow-coral-glow active:scale-95 transition-all"
+                disabled={submitting}
+                className="w-full py-3.5 rounded-full bg-[#FF4D3D] hover:bg-[#eb4132] disabled:opacity-65 text-white font-extrabold text-sm tracking-tight flex items-center justify-center gap-2 shadow-coral-glow active:scale-95 transition-all"
               >
-                <span>Lock 10–12% Rate</span>
+                <span>{submitting ? 'Submitting...' : 'Lock 10–12% Rate'}</span>
                 <ArrowRight size={15} />
               </button>
             </form>

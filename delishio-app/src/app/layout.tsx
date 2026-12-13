@@ -1,3 +1,4 @@
+import React, { Suspense } from 'react';
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { DelishioProvider } from '@/context/DelishioContext';
@@ -7,10 +8,28 @@ import { PwaRegister } from '@/components/PwaRegister';
 import { RouteTransitionLoader } from '@/components/RouteTransitionLoader';
 
 export const metadata: Metadata = {
-  title: 'delishio — Fair Food Delivery',
+  metadataBase: new URL('https://delishio.namankumar.dev'),
+  title: {
+    default: 'delishio — Fair Food Delivery',
+    template: '%s | delishio',
+  },
   description:
-    '₹0 Platform Fee. Exact Menu Prices. 10–12% fair partner rates for Delhi kitchens.',
+    '₹0 Platform Fee. Exact Dine-In Menu Prices. Flat 10–12% partner rates for Delhi kitchens.',
   manifest: '/manifest.webmanifest',
+  openGraph: {
+    title: 'delishio — Pay Real Menu Price',
+    description:
+      'Same as dine-in rates. ₹0 platform fee for diners and ~90% payout kept by kitchens.',
+    type: 'website',
+    siteName: 'delishio',
+    images: [{ url: '/images/hero-poster.jpg', width: 1200, height: 630, alt: 'delishio' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'delishio — Fair Food Delivery',
+    description: '₹0 Platform Fee • Exact Menu Prices • ~90% kept by kitchens.',
+    images: ['/images/hero-poster.jpg'],
+  },
   appleWebApp: {
     capable: true,
     title: 'delishio',
@@ -43,7 +62,9 @@ export default function RootLayout({
       <body className="min-h-[100dvh] bg-[#230C33] text-[#FAF8F5] font-sans antialiased selection:bg-[#FF4D3D] selection:text-white">
         <DelishioProvider>
           <PwaRegister />
-          <RouteTransitionLoader />
+          <Suspense fallback={null}>
+            <RouteTransitionLoader />
+          </Suspense>
           {children}
           <ReceiptDrawer />
           <PartnerB2BModal />
